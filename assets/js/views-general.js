@@ -47,11 +47,9 @@
     const cells = days.map((ds) => {
       let spans = '', pr = 0, dl = 0, ra = 0, ty = 0;
       if (layersOn.produksi) {
-        const activeProduction = S.contents.some((c) => c.prodStart && ds >= c.prodStart && ds <= c.prodEnd);
-        const activePost = S.contents.some((c) => c.prodStart && ds > c.prodEnd && ds <= c.postEnd);
-        pr = activeProduction || activePost ? 1 : 0;
+        const activeProduction = S.contents.some((c) => c.prodStart && ds >= c.prodStart && ds <= c.postEnd);
+        pr = activeProduction ? 1 : 0;
         if (pr) spans = `<i class="span"></i>`;
-        if (activeProduction) spans += `<i class="span inn"></i>`;
       }
       if (layersOn.tayang && S.contents.some((c) => c.status === 'publish' && c.publishDate === ds)) ty = 1;
       if (layersOn.deadline && S.tasks.some((x) => x.deadline === ds && x.status !== 'ditolak')) dl = 1;
