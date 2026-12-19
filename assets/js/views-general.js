@@ -90,8 +90,7 @@
     const m = MV.me(); const mine = MV.S.subs.filter((x) => x.by === m.id);
     const st = (x) => (x === 'belum' ? 'Belum dibaca' : x === 'dibaca' ? 'Dibaca' : 'Diproses');
     const form = m.id ? `<form class="card stack" id="subform" style="gap:1.2rem"><div><h3>Kirim pengajuan</h3><p class="sm mu">Beri judul, pilih setup cepat, lalu tulis pesanmu.</p></div>
-${MV.field('Judul pengajuan', 'title', { req: 1, ph: PH.feedback })}
-<div class="stack" style="gap:.5rem"><span class="qs-t" id="qs-l">Setup cepat</span><div class="pills" role="radiogroup" aria-labelledby="qs-l">${Object.entries(CATS).map(([k, v], i) => `<label><input type="radio" name="cat" value="${k}" ${i === 0 ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></div>
+<div class="proposal-fields"><div class="proposal-title-field">${MV.field('Judul pengajuan', 'title', { req: 1, ph: PH.feedback })}</div><label class="f proposal-quick-field"><span>Setup cepat</span><select class="in" name="cat" aria-label="Setup cepat">${Object.entries(CATS).map(([k, v], i) => `<option value="${k}" ${i === 0 ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
 ${MV.field('Isi pesan', 'text', { type: 'area', req: 1, ph: 'Tulis di sini' })}
 <div class="stack" style="gap:.6rem"><label class="tgl"><input type="checkbox" name="usedate"><span class="trk"></span><span>Pakai tanggal (opsional)</span></label>
 <div id="hi" class="row" style="display:none;align-items:stretch"><label class="f" style="flex:1;min-width:150px">Mulai tanggal<input class="in" type="date" name="from"></label><label class="f" style="flex:1;min-width:150px">Sampai tanggal<input class="in" type="date" name="to"></label></div></div>
