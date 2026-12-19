@@ -1,6 +1,6 @@
 (function () {
   const MV = window.MV, esc = MV.esc, V = MV.views;
-  let calM = null; const layersOn = { produksi: true, deadline: true, rapat: true };
+  let calM = null; const layersOn = { tayang: true, rapat: true, produksi: true, deadline: true };
 
   const greet = () => { const h = new Date().getHours(); return h < 11 ? 'Selamat Pagi' : h < 15 ? 'Selamat Siang' : h < 18 ? 'Selamat Sore' : 'Selamat Malam'; };
 
@@ -26,6 +26,7 @@
   const mkey = () => `${calM.y}-${String(calM.m + 1).padStart(2, '0')}`;
   function dayItems(ds) {
     const S = MV.S, out = [];
+    S.contents.filter((c) => c.status === 'publish' && c.publishDate === ds).forEach((c) => out.push({ k: 'tayang', t: 'Tayang: ' + c.title, d: 'Konten tayang ' + MV.fd(c.publishDate) + '.' }));
     S.contents.filter((c) => c.prodStart && ds >= c.prodStart && ds <= c.postEnd).forEach((c) => out.push({ k: 'produksi', t: c.title, d: `${ds <= c.prodEnd ? 'Produksi' : 'Pasca produksi'}, ${MV.fd(c.prodStart)} sampai ${MV.fd(c.postEnd)}. Creator ${MV.nick(c.by)}, tier ${c.tier}.` }));
     S.contents.filter((c) => c.publishPlan === ds).forEach((c) => out.push({ k: 'deadline', t: 'Target publish: ' + c.title, d: c.status === 'publish' ? 'Sudah tayang ' + MV.fd(c.publishDate) + '.' : 'Belum tayang.' }));
     S.tasks.filter((x) => x.deadline === ds && x.status !== 'ditolak').forEach((x) => { const c = S.contents.find((y) => y.id === x.contentId); out.push({ k: 'deadline', t: `Deadline ${x.type}: ${c.title}`, d: `Untuk ${MV.nick(x.to)}, status ${x.status}.` }); });
@@ -45,12 +46,13 @@
     const days = []; for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); days.push(d.toISOString().slice(0, 10)); }
     if (!selD) selD = today;
     const cells = days.map((ds) => {
-      let spans = '', pr = 0, dl = 0, ra = 0;
+      let spans = '', pr = 0, dl = 0, ra = 0, ty = 0;
       if (layersOn.produksi) S.contents.filter((c) => c.prodStart).forEach((c) => { if (ds >= c.prodStart && ds <= c.postEnd) { pr = 1; spans += `<i class="span"></i>`; if (ds <= c.prodEnd) spans += `<i class="span inn"></i>`; } });
+      if (layersOn.tayang && S.contents.some((c) => c.status === 'publish' && c.publishDate === ds)) ty = 1;
       if (layersOn.deadline && (S.contents.some((c) => c.publishPlan === ds) || S.tasks.some((x) => x.deadline === ds && x.status !== 'ditolak'))) dl = 1;
       if (layersOn.rapat && S.events.some((e) => e.date === ds)) ra = 1;
       const inM = new Date(ds + 'T12:00:00').getMonth() === calM.m;
-      const marker = `${pr ? '<i class="d-pr" aria-label="Produksi"></i>' : ''}${dl ? '<i class="d-dl" aria-label="Deadline"></i>' : ''}${ra ? '<i class="d-ra" aria-label="Rapat"></i>' : ''}`;
+      const marker = `${ty ? '<i class="d-ty" aria-label="Tayang"></i>' : ''}${ra ? '<i class="d-ra" aria-label="Rapat"></i>' : ''}${dl ? '<i class="d-dl" aria-label="Deadline"></i>' : ''}`;
       return `<button type="button" class="c ${inM ? '' : 'out'} ${ds === today ? 'today' : ''}" data-act="day" data-d="${ds}" aria-pressed="${ds === selD}" aria-label="${MV.fd(ds)}">${spans}<span class="dn">${+ds.slice(8)}</span><span class="dots">${marker}</span></button>`;
     }).join('');
     const opts = []; for (let i = -5; i <= 2; i++) { const d = new Date(t.getFullYear(), t.getMonth() + i, 1); opts.push([`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, `${MV.BLN[d.getMonth()]} ${d.getFullYear()}`]); }
@@ -63,7 +65,7 @@
 <div class="card stack" id="sec-schedule" style="gap:1.2rem"><div class="calendar-heading"><h2>Kalender</h2><span class="calendar-heading-line"></span>${canAdd ? '<button class="btn sm pri calendar-add-btn" data-act="ev-add">+ Agenda</button>' : ''}</div>
 <div class="calwrap"><div class="calbox"><div class="calhead"><strong>${MV.BLNF[calM.m]} ${calM.y}</strong><span class="sp"></span><button class="btn sm ar" data-act="cal-prev" aria-label="Bulan sebelumnya">${MV.ico('chev')}</button><button class="btn sm ar dn2" data-act="cal-next" aria-label="Bulan berikutnya">${MV.ico('chev')}</button></div>
 <div class="cal mini" role="grid" aria-label="Kalender">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((x) => `<div class="h">${x}</div>`).join('')}${cells}</div>
-<div class="layers">${[['produksi', 'Produksi'], ['deadline', 'Deadline'], ['rapat', 'Rapat']].map((l) => `<label><input type="checkbox" data-act="layer" data-l="${l[0]}" ${layersOn[l[0]] ? 'checked' : ''}><i class="sw sw-${l[0]}"></i>${l[1]}</label>`).join('')}</div></div>
+<div class="layers">${[['tayang', 'Tayang'], ['rapat', 'Rapat'], ['produksi', 'Produksi'], ['deadline', 'Deadline']].map((l) => `<label class="layer-${l[0]}"><input type="checkbox" data-act="layer" data-l="${l[0]}" ${layersOn[l[0]] ? 'checked' : ''}>${l[1]}</label>`).join('')}</div></div>
 <div class="detbox">${det}</div></div></div></div>
 <div class="ss-r"><div class="card ss-list"><div class="row"><h3>Konten dipublish</h3><span class="sp"></span><label class="sr" for="period">Periode</label><select id="period" class="in" data-act="period" style="width:auto;min-height:40px">${opts.map((o) => `<option value="${o[0]}" ${o[0] === key ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
 <div class="ss-scroll">${pubs.length ? pubs.map((c) => `<div class="pi"><div class="row"><strong style="flex:1;min-width:0">${esc(c.title)}</strong><span class="tag ${MV.pubLabel(c) === 'Molor' ? 'warn' : 'ok'}">${MV.pubLabel(c)}</span></div><div class="sm mu">Creator ${esc(MV.nick(c.by))} · tier ${c.tier}</div><div class="sm mu">Tayang ${MV.fd(c.publishDate)}, target ${MV.fd(c.publishPlan)}</div></div>`).join('') : '<p class="mu sm">Belum ada konten yang tayang di bulan ini.</p>'}</div></div></div></section>`;
