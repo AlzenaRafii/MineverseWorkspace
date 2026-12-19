@@ -49,6 +49,7 @@
     return { key: k, id: k, nick: s.nick, cat: s.cat, room: s.room, s };
   };
   MV.can = (roomId) => { const m = MV.me(); return m.cat === 'Owner' || m.room === roomId; };
+  MV.roomStaff = () => { const o = MV.me().cat === 'Owner', me = MV.me().id; return MV.S.staff.filter((x) => x.room && x.active && (o || x.id === me)); };
   MV.isOwner = () => MV.me().cat === 'Owner';
   MV.personas = () => [{ k: 'owner', t: 'Owner' }].concat(MV.S.staff.filter((x) => x.id <= 's6' && ['s1', 's2', 's3', 's4', 's5', 's6'].includes(x.id)).map((x) => ({ k: x.id, t: `${x.nick} (${x.cat === 'Admin' ? 'Admin ' : ''}${MV.ROOMS.find((r) => r.id === x.room).name})` })));
   MV.statusLabel = { draf: 'Draf', dikirim: 'Dikirim', terjadwal: 'Terjadwal', produksi: 'Produksi', publish: 'Publish' };
@@ -127,7 +128,7 @@
         { t: 'Schedule', href: '#/general/schedule', ico: 'cal', on: r.p === 'general' && r.a === 'schedule' },
         { t: 'Statistic', href: '#/general/statistic', ico: 'chart', on: r.p === 'general' && r.a === 'statistic' },
         { t: 'Propose', href: '#/general/propose', ico: 'inbox', on: r.p === 'general' && r.a === 'propose' }] },
-      { k: 'workspace', t: 'Workspace', href: '#/workspace', ico: 'work', on: r.p === 'workspace', kids: MV.ROOMS.filter((x) => MV.can(x.id)).map((x) => ({ t: x.name, href: '#/room/' + x.id, ico: x.id, on: r.p === 'room' && r.a === x.id })) },
+      { k: 'workspace', t: 'Workspace', href: '#/workspace', ico: 'work', on: r.p === 'workspace', kids: MV.roomStaff().map((x) => ({ t: MV.isOwner() ? `${MV.ROOMS.find((q) => q.id === x.room).name} · ${x.nick}` : MV.ROOMS.find((q) => q.id === x.room).name, href: '#/room/' + x.id, ico: x.room, on: r.p === 'room' && r.a === x.id })) },
     ];
     if (m.cat === 'Owner') it.push({ t: 'Owner', href: '#/owner', ico: 'owner', on: r.p === 'owner' });
     it.push({ t: 'Aturan dan poin', href: '#/rules', ico: 'rule', on: r.p === 'rules' });

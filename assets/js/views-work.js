@@ -6,18 +6,21 @@
   const needsRoom = (id) => MV.ROOMS.find((r) => r.id === id).name;
 
   V.room = (id) => {
-    const r = MV.ROOMS.find((x) => x.id === id);
-    if (!r) return '<div class="empty">Ruang tidak ada.</div>';
-    if (!MV.can(id)) return `<div class="stack"><h1>${r.name}</h1><div class="empty">Ini bukan ruangmu. Kamu hanya bisa masuk ke ruangmu sendiri.</div><a class="btn" href="#/workspace">Kembali</a></div>`;
-    const body = { creative: creativeRoom, producer: creativeRoom, narrator: taskRoom, editor: taskRoom, management: mgmtRoom, hr: hrRoom }[id](id);
+    let st = MV.staffBy(id);
+    if (!st) st = MV.roomStaff().find((x) => x.room === id);
+    if (!st || !st.room) return '<div class="empty">Ruang tidak ada.</div>';
+    const r = MV.ROOMS.find((x) => x.id === st.room);
+    if (!MV.isOwner() && MV.me().id !== st.id) return `<div class="stack"><h1>${r.name}</h1><div class="empty">Ini bukan ruangmu. Kamu hanya bisa masuk ke ruangmu sendiri.</div><a class="btn" href="#/workspace">Kembali</a></div>`;
+    MV.viewId = st.id;
+    const body = { creative: creativeRoom, producer: creativeRoom, narrator: taskRoom, editor: taskRoom, management: mgmtRoom, hr: hrRoom }[st.room](st.room);
     const edit = MV.isOwner() ? '<span class="tag warn">Owner: perubahan dicatat sebagai "diedit oleh Owner"</span>' : '';
-    return `<div class="stack"><div class="row"><h1>${r.name}</h1><span class="sp"></span>${edit}</div>${body}</div>`;
+    return `<div class="stack"><div class="row"><h1>${r.name}</h1>${MV.isOwner() ? `<span class="tag">${esc(st.nick)}</span>` : ''}<span class="sp"></span>${edit}</div>${body}</div>`;
   };
 
   /* Creative dan Producer */
   function creativeRoom(id) {
     const m = MV.me(), owner = MV.isOwner();
-    const who = owner ? S().staff.filter((s) => s.room === id).map((s) => s.id) : [m.id];
+    const who = [MV.viewId];
     const mine = S().contents.filter((c) => who.includes(c.by));
     const ideas = S().ideas.filter((i) => who.includes(i.by));
     const t = MV.tabCur('cr', 'konten');
@@ -59,9 +62,9 @@
   /* Narrator dan Editor */
   function taskRoom(id) {
     const m = MV.me(), owner = MV.isOwner();
-    const who = owner ? S().staff.filter((s) => s.room === id).map((s) => s.id) : [m.id];
+    const who = [MV.viewId];
     const ts = S().tasks.filter((t) => who.includes(t.to));
-    const me = !owner && MV.staffBy(m.id);
+    const me = MV.staffBy(MV.viewId);
     const av = me ? `<div class="card row">Status: ${me.avail.on ? '<span class="tag ok">Available</span>' : `<span class="tag warn">Tidak available sampai ${MV.fd(me.avail.until)}</span>`}<span class="sm mu">Hanya HR dan Owner yang mengubah status ini.</span></div>` : '';
     return av + (ts.length ? `<div class="grid w2">${ts.map((t) => { const c = S().contents.find((x) => x.id === t.contentId); return `<article class="card"><div class="row"><h3>${esc(t.type)}: ${esc(c.title)}</h3><span class="sp"></span>${tagS(t.status)}</div><div class="sm mu" style="margin:.4rem 0">Creator ${esc(MV.nick(c.by))}${owner ? ' · untuk ' + esc(MV.nick(t.to)) : ''}<br>${MV.fd(t.start)} sampai ${MV.fd(t.deadline)}</div><div class="row sm">Naskah: ${link(c.drive)}</div>${t.submit ? `<div class="row sm">Hasil: ${link(t.submit)}</div>` : ''}${t.reason ? `<p class="sm mu">Alasan tolak: ${esc(t.reason)}</p>` : ''}<div class="row" style="margin-top:.6rem">${!owner && t.status === 'menunggu' ? `<button class="btn sm pri" data-act="t-ok" data-id="${t.id}">Terima</button><button class="btn sm" data-act="t-no" data-id="${t.id}">Tolak</button>` : ''}${!owner && t.status === 'diterima' ? `<button class="btn sm pri" data-act="t-done" data-id="${t.id}">Kumpulkan dan selesai</button>` : ''}</div></article>`; }).join('')}</div>` : '<div class="empty">Belum ada tugas untukmu.</div>');
   }
