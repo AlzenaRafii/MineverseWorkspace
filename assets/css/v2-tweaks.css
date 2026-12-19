@@ -140,3 +140,64 @@ html[data-theme=dark] .tgl input:checked+.trk{background:var(--red)}
 html[data-theme=dark] ::picker(select){background:var(--card)}
 html[data-theme=dark] select option:hover,html[data-theme=dark] select option:focus-visible{background:var(--soft)}
 html[data-theme=dark] select option:checked{background:var(--red-soft);color:var(--red-hot)}
+
+/* ===== Proposal controls, date fields, and bulletin pin label ===== */
+/* Keep native select and date controls visually consistent with the publish-period dropdown. */
+select.in,
+select:not([multiple]),
+input[type="date"],
+input[type="date"].in{
+  min-height:42px;
+  border:1px solid var(--line,#e7e7e7);
+  border-radius:12px;
+  padding:.5rem .85rem;
+  background:var(--card,#fff);
+  color:var(--tx,#222);
+  font:inherit;
+  font-size:.88rem;
+  accent-color:var(--red,#e5252a);
+}
+select.in:focus-visible,
+select:focus-visible,
+input[type="date"]:focus-visible{
+  outline:2px solid rgb(229 37 42/.16);
+  outline-offset:2px;
+  border-color:#d6a0a1;
+}
+input[type="date"]{
+  min-width:0;
+  cursor:pointer;
+  color-scheme:light;
+}
+input[type="date"]::-webkit-calendar-picker-indicator{
+  cursor:pointer;
+  opacity:.68;
+  padding:3px;
+  border-radius:6px;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover{
+  opacity:1;
+  background:var(--soft,#f2f2f2);
+}
+/* "Disematkan" is a simple white label beside the bulletin index, not a pill/card. */
+.bc .row{align-items:center}
+.bc-pin{
+  display:inline-flex;
+  align-items:center;
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:0;
+  background:transparent!important;
+  color:#fff!important;
+  font-size:.76rem;
+  font-weight:650;
+  letter-spacing:.01em;
+}
+html[data-theme=dark] input[type="date"]{color-scheme:dark}
+html[data-theme=dark] select.in,
+html[data-theme=dark] select:not([multiple]){
+  background:var(--card);
+  border-color:var(--line);
+  color:var(--tx);
+}
