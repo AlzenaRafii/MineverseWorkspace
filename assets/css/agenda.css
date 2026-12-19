@@ -1,0 +1,76 @@
+/* Gantt jadwal projek + kalender agenda. Satu sumber aturan untuk dua bagian ini. */
+:root{--r0:#e53935;--r1:#f97316;--r2:#eab308;--r3:#22a45d;--bd:#2f7cf6;--past:#b4b4b4}
+html[data-theme=dark]{--r0:#f87171;--r1:#fb923c;--r2:#facc15;--r3:#4ade80;--bd:#60a5fa;--past:#6b6b6b}
+
+/* header kartu */
+.calendar-heading{display:flex;align-items:center;gap:.6rem}
+.calendar-heading h2{margin:0}
+.calendar-heading-line{flex:1;height:1px;background:var(--line)}
+
+/* gantt */
+.gt-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.gt-in{min-width:640px;position:relative;--lw:calc(210px + .75rem)}
+.gt-row{display:grid;grid-template-columns:210px minmax(0,1fr);gap:.75rem;align-items:center;border-top:1px solid var(--line)}
+.gt-head{border-top:0}
+.gt-lab{position:sticky;left:0;background:var(--card);z-index:2;padding:.55rem 0;min-width:0;display:grid;gap:1px}
+.gt-lab strong{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-lab small{font-size:.74rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-days{display:grid;grid-template-columns:repeat(var(--n),1fr);font-size:.66rem;color:var(--mu);text-align:center}
+.gt-days .now{color:var(--tx);font-weight:700}
+.gt-body{position:relative}
+.gt-body::before{content:"";position:absolute;left:var(--lw);right:0;top:0;bottom:0;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 1px),var(--line) calc(100%/7 - 1px) calc(100%/7));opacity:.45;pointer-events:none}
+.gt-track{position:relative;height:34px}
+.gt-bar{position:absolute;top:9px;height:16px;border-radius:999px;background:var(--c)}
+.gt-bar.po{opacity:.42}
+.gt-now{position:absolute;top:0;bottom:0;width:2px;left:calc(var(--lw) + (100% - var(--lw)) * var(--f));background:var(--r0);z-index:1;pointer-events:none}
+.gt-now{margin-left:0;transform:translateX(0)}
+.gt-leg{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;font-size:.78rem;color:var(--mu);padding-top:.8rem;border-top:1px solid var(--line);margin-top:.2rem}
+.gt-leg span{display:inline-flex;align-items:center;gap:.4rem}
+.gt-leg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.gt-leg .lg-pr{background:var(--tx);border-radius:3px;width:16px;height:8px}
+.gt-leg .lg-po{background:var(--tx);opacity:.4;border-radius:3px;width:16px;height:8px}
+
+/* agenda */
+.agwrap{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:1.5rem;align-items:start}
+.agrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 0}
+.agrid .h{font-size:.74rem;padding:.25rem 0;text-align:center;color:var(--mu)}
+.ac{position:relative;height:46px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer;display:grid;grid-template-rows:30px 8px;justify-items:center;align-content:start;padding-top:3px;transition:background-color .15s}
+.ac:hover{background:var(--soft)}
+.ac.out{opacity:.38}
+.ac .dn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.86rem;font-weight:500;transition:box-shadow .15s}
+.ac.today .dn{background:var(--tx);color:var(--bg)}
+.ac[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--tx)}
+.ac.today[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)}
+.ac .dots{display:flex;gap:3px;height:6px;align-items:center}
+.ac .dots i{width:6px;height:6px;border-radius:50%}
+.layers{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}
+.lg{display:inline-flex;align-items:center;gap:.4rem;height:30px;padding:0 .75rem 0 .6rem;border-radius:999px;background:var(--soft);font-size:.78rem}
+.lg i{width:9px;height:9px;border-radius:50%}
+.agside{display:grid;gap:.5rem;min-width:0}
+.agside h3{margin:.2rem 0 .3rem;font-size:1rem}
+.ag-sel{display:grid;gap:.5rem;padding-bottom:1rem;margin-bottom:.5rem;border-bottom:1px solid var(--line)}
+.ag-it{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem .75rem;border-radius:14px;background:var(--soft)}
+.ag-dot{width:10px;height:10px;border-radius:50%;margin-top:.4rem;flex:none}
+.ag-tx{flex:1;min-width:0;display:grid;gap:1px}
+.ag-tx small{font-size:.78rem;color:var(--mu)}
+.ag-it .btn{flex:none}
+/* warna berdasarkan urutan: makin merah makin dekat */
+.r0{--k:var(--r0)}.r1{--k:var(--r1)}.r2{--k:var(--r2)}.r3{--k:var(--r3)}.bd{--k:var(--bd)}.past{--k:var(--past)}
+.ac .dots i,.lg i,.ag-dot{background:var(--k)}
+.lg.r0{--k:var(--r0)}
+.ag-it.r0{box-shadow:inset 3px 0 0 var(--r0)}
+.ag-it.past{opacity:.6}
+@media (max-width:900px){
+  .agwrap{grid-template-columns:1fr}
+  .gt-in{--lw:calc(120px + .75rem)}
+  .gt-row{grid-template-columns:120px minmax(0,1fr)}
+}
+
+/* cegah halaman melebar di HP: baris Bulletin menggulir di dalam kontainernya */
+#sec-bulletin,.bul,.bul-row{min-width:0;max-width:100%}
+#sec-statistic{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){#sec-statistic{grid-template-columns:1fr}}
+.ss,.ss-l{grid-template-columns:minmax(0,1fr)}
+@media (min-width:1001px){.ss{grid-template-columns:minmax(0,1fr) 340px}}
+#sec-schedule,#sec-agenda .card{grid-template-columns:minmax(0,1fr)}

@@ -132,7 +132,7 @@
     const it = [
       { k: 'general', t: 'General', href: '#/general', ico: 'home', on: r.p === 'general' && !r.a, kids: [
         { t: 'Bulletin', href: '#/general/bulletin', ico: 'mega', on: r.p === 'general' && r.a === 'bulletin' },
-        { t: 'Statistic', href: '#/general/statistic', ico: 'chart', on: r.p === 'general' && r.a === 'statistic' }, { t: 'Schedule', href: '#/general/schedule', ico: 'cal', on: r.p === 'general' && r.a === 'schedule' },
+        { t: 'Statistic', href: '#/general/statistic', ico: 'chart', on: r.p === 'general' && r.a === 'statistic' }, { t: 'Schedule', href: '#/general/schedule', ico: 'cal', on: r.p === 'general' && r.a === 'schedule' }, { t: 'Agenda', href: '#/general/agenda', ico: 'cal', on: r.p === 'general' && r.a === 'agenda' },
         { t: 'Propose', href: '#/general/propose', ico: 'inbox', on: r.p === 'general' && r.a === 'propose' }] },
       { k: 'workspace', t: 'Workspace', href: '#/workspace', ico: 'work', on: r.p === 'workspace', kids: MV.roomStaff().map((x) => ({ t: MV.isOwner() ? `${MV.ROOMS.find((q) => q.id === x.room).name} · ${x.nick}` : MV.ROOMS.find((q) => q.id === x.room).name, href: '#/room/' + x.id, ico: x.room, on: r.p === 'room' && r.a === x.id })) },
     ];
@@ -155,6 +155,14 @@
     if (m.room === 'management') S.contents.filter((c) => c.status === 'dikirim').forEach((c) => add('Konten menunggu jadwal', c.title, own, 'cal', 'mg', 'masuk'));
     if (m.room === 'narrator' || m.room === 'editor') S.tasks.filter((t) => t.to === m.id && t.status === 'menunggu').forEach((t) => add('Tugas baru: ' + t.type, ct(t.contentId), own, 'work', null, null));
     if (m.room === 'hr') S.tasks.filter((t) => t.status === 'ditolak').forEach((t) => add('Tugas ditolak', 'Perlu dicari ulang: ' + ct(t.contentId), own, 'work', 'hr', 'tugas'));
+    /* pengingat agenda + ulang tahun hari ini */
+    const td = MV.today(), dd = { h0: 0, h1: 1, h3: 3 };
+    MV.agendaItems(+td.slice(0, 4)).forEach((x) => {
+      if (x.bday) { if (x.date === td) add(x.title, 'Hari ini', '#/general/agenda', 'cal', null, null); return; }
+      const k = dd[x.remind]; if (k === undefined) return;
+      const left = Math.round((new Date(x.date + 'T00:00:00Z') - new Date(td + 'T00:00:00Z')) / 864e5);
+      if (left >= 0 && left <= k) add(x.title, left === 0 ? 'Hari ini' : left + ' hari lagi', '#/general/agenda', 'cal', null, null);
+    });
     return n;
   };
   MV.unread = () => MV.notifs().map((x) => x.t + (x.d ? ': ' + x.d : ''));
@@ -206,7 +214,7 @@
     if (MV.spyFn) window.removeEventListener('scroll', MV.spyFn);
     MV.spyFn = null;
     if (r.p !== 'general') return;
-    const names = [['sec-home', 'Home'], ['sec-bulletin', 'Bulletin'], ['sec-statistic', 'Statistic'], ['sec-schedule', 'Schedule'], ['sec-propose', 'Propose']];
+    const names = [['sec-home', 'Home'], ['sec-bulletin', 'Bulletin'], ['sec-statistic', 'Statistic'], ['sec-schedule', 'Schedule'], ['sec-agenda', 'Agenda'], ['sec-propose', 'Propose']];
     let raf = 0;
     MV.spyFn = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; let cur = 'Home'; names.forEach(([id, n]) => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= 140) cur = n; }); const c = document.getElementById('crumb-cur'); if (c && c.textContent !== cur) c.textContent = cur; }); };
     window.addEventListener('scroll', MV.spyFn, { passive: true });

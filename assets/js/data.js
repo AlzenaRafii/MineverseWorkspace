@@ -1,7 +1,7 @@
 /* Data contoh untuk demo. Semua nama dan angka di sini fiktif. */
 (function () {
   const MV = (window.MV = window.MV || {});
-  MV.SEEDV = 1;
+  MV.SEEDV = 2;
 
   const T = new Date();
   T.setHours(12, 0, 0, 0);
@@ -73,8 +73,11 @@
     ];
 
     const events = [
-      { id: 'e1', date: d(3), title: 'Rapat bulanan', type: 'rapat' },
-      { id: 'e2', date: d(12), title: 'Rapat evaluasi', type: 'rapat' },
+      { id: 'e1', date: d(3), title: 'Rapat bulanan', note: 'Lewat Discord, bawa laporan singkat.', remind: 'h1' },
+      { id: 'e2', date: d(7), title: 'Latihan rekaman naskah', note: '', remind: '' },
+      { id: 'e3', date: d(12), title: 'Rapat evaluasi', note: '', remind: 'h0' },
+      { id: 'e4', date: d(25), title: 'Evaluasi akhir tahun', note: 'Semua divisi hadir.', remind: 'h3' },
+      { id: 'e5', date: d(-4), title: 'Pengumpulan laporan', note: '', remind: '' },
     ];
 
     const rules = [
