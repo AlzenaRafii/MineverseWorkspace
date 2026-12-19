@@ -158,3 +158,24 @@ dialog menu{display:flex;gap:.6rem;justify-content:flex-end;padding:0;flex-wrap:
 }
 @media (min-width:821px){#menu-btn{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* statistic dan schedule digabung */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ss{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.25rem;align-items:start;position:relative}
+.ss-l{display:grid;gap:1.25rem;min-width:0}
+.ss-r{position:relative;align-self:stretch;min-height:420px}
+.ss-list{position:absolute;inset:0;display:flex;flex-direction:column;gap:1rem}
+.ss-scroll{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:0}
+.pi{padding:.9rem 0;border-top:1px solid var(--line);display:grid;gap:.15rem}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cal .c{border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:block;width:100%}
+.cal .c[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tx)}
+.det{border-top:1px solid var(--line);padding-top:1rem;display:grid;gap:.8rem}
+.di{display:flex;gap:.7rem;align-items:flex-start}
+.di .ev{margin:.15rem 0 0;white-space:nowrap}
+@media (max-width:1000px){
+  .ss{grid-template-columns:1fr}
+  .ss-r{min-height:0}.ss-list{position:static;max-height:520px}
+}
+@media (max-width:560px){.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.grid.g3 .card{padding:.8rem}.grid.g3 .num{font-size:1.4rem}.grid.g3 .sm{font-size:.72rem}}
+.ss>span:first-child{position:absolute;top:0;left:0}
+.ss>.sr{grid-column:1/-1}
