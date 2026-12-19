@@ -1,0 +1,187 @@
+/* Inti demo: state, helper, router, kerangka, dialog. Semua data fiktif. */
+(function () {
+  const MV = (window.MV = window.MV || {});
+  const KEY = 'mineverse-workspace-demo-v1';
+  const load = () => {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === MV.SEEDV) return s; } catch (e) {}
+    return MV.seed();
+  };
+  MV.S = load();
+  MV.save = () => { try { localStorage.setItem(KEY, JSON.stringify(MV.S)); } catch (e) {} };
+  MV.reset = () => { try { localStorage.removeItem(KEY); } catch (e) {} MV.S = MV.seed(); location.hash = '#/general'; MV.render(); };
+
+  MV.esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = MV.esc;
+  MV.uid = (p) => p + Math.random().toString(36).slice(2, 8);
+  MV.today = () => { const t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); return t.toISOString().slice(0, 10); };
+  const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  MV.BLN = BLN;
+  MV.fd = (s) => { if (!s) return '-'; const [y, m, d] = s.slice(0, 10).split('-'); return `${+d} ${BLN[+m - 1]} ${y}`; };
+  MV.addDays = (s, n) => { const t = new Date(s + 'T12:00:00'); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
+  MV.ROOMS = [
+    { id: 'creative', name: 'Creative', desc: 'Naskah, ide, dan projek konten.' },
+    { id: 'narrator', name: 'Narrator', desc: 'Tugas narasi dan pengumpulan hasil.' },
+    { id: 'editor', name: 'Editor', desc: 'Tugas editing dan pengumpulan hasil.' },
+    { id: 'producer', name: 'Producer', desc: 'Pemilik acara YouTube, sama seperti Creative.' },
+    { id: 'management', name: 'Management', desc: 'Jadwal dan publish konten.' },
+    { id: 'hr', name: 'Human Resource', desc: 'Tugas, database staff, poin, dan inbox HR.' },
+  ];
+  MV.ico = (n) => {
+    const p = {
+      home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', work: 'M3 7h18v13H3zM8 7V4h8v3', cal: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',
+      inbox: 'M3 5h18v14H3zM3 13h5l1 3h6l1-3h5', menu: 'M4 6h16M4 12h16M4 18h16', bell: 'M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4',
+      owner: 'M12 3l3 6 6 1-4.5 4.5L18 21l-6-3-6 3 1.5-6.5L3 10l6-1z', web: 'M3 4h18v16H3zM3 9h18', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
+      search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5', rule: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
+    }[n] || '';
+    return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+  };
+
+  /* persona dan akses */
+  MV.staffBy = (id) => MV.S.staff.find((x) => x.id === id);
+  MV.nick = (id) => (MV.staffBy(id) || {}).nick || '?';
+  MV.me = () => {
+    const k = MV.S.persona;
+    if (k === 'owner') return { key: 'owner', id: null, nick: 'Owner', cat: 'Owner', room: null };
+    const s = MV.staffBy(k);
+    return { key: k, id: k, nick: s.nick, cat: s.cat, room: s.room, s };
+  };
+  MV.can = (roomId) => { const m = MV.me(); return m.cat === 'Owner' || m.room === roomId; };
+  MV.isOwner = () => MV.me().cat === 'Owner';
+  MV.personas = () => [{ k: 'owner', t: 'Owner' }].concat(MV.S.staff.filter((x) => x.id <= 's6' && ['s1', 's2', 's3', 's4', 's5', 's6'].includes(x.id)).map((x) => ({ k: x.id, t: `${x.nick} (${x.cat === 'Admin' ? 'Admin ' : ''}${MV.ROOMS.find((r) => r.id === x.room).name})` })));
+  MV.statusLabel = { draf: 'Draf', dikirim: 'Dikirim', terjadwal: 'Terjadwal', produksi: 'Produksi', publish: 'Publish' };
+  MV.pubLabel = (c) => {
+    if (c.status !== 'publish' || !c.publishDate || !c.publishPlan) return '';
+    return c.publishDate < c.publishPlan ? 'Lebih awal' : c.publishDate === c.publishPlan ? 'Tepat waktu' : 'Molor';
+  };
+  MV.log = (what) => { MV.S.audit.unshift({ id: MV.uid('a'), date: MV.today(), who: MV.me().nick, what: what + (MV.isOwner() ? ' (diedit oleh Owner)' : '') }); };
+
+  /* toast */
+  let tt;
+  MV.toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.className = 'on'; clearTimeout(tt); tt = setTimeout(() => (t.className = ''), 2600); };
+
+  /* dialog */
+  MV.dlg = (title, body, ok = 'Simpan', opts = {}) => new Promise((res) => {
+    const d = document.createElement('dialog');
+    d.setAttribute('closedby', 'any');
+    if (opts.big) d.className = 'big';
+    d.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2>${body}<menu><button class="btn" value="x" formnovalidate>Batal</button>${ok ? `<button class="btn ${opts.danger ? 'bad' : 'pri'}" value="ok" ${opts.focusOk === false ? '' : 'autofocus'}>${esc(ok)}</button>` : ''}</menu></form>`;
+    document.body.appendChild(d);
+    d.addEventListener('close', () => { const fd = d.returnValue === 'ok' ? new FormData(d.querySelector('form')) : null; d.remove(); res(fd); });
+    d.showModal();
+  });
+  MV.ask = (title, text, ok = 'Ya', danger) => {
+    const d = document.createElement('dialog');
+    d.setAttribute('closedby', 'any');
+    d.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2><p>${esc(text)}</p><menu><button class="btn" value="x" ${danger ? 'autofocus' : ''}>Batal</button><button class="btn ${danger ? 'bad' : 'pri'}" value="ok" ${danger ? '' : 'autofocus'}>${esc(ok)}</button></menu></form>`;
+    document.body.appendChild(d);
+    return new Promise((res) => { d.addEventListener('close', () => { const r = d.returnValue === 'ok'; d.remove(); res(r); }); d.showModal(); });
+  };
+  MV.field = (label, name, o = {}) => {
+    const req = o.req ? 'required' : '';
+    if (o.type === 'select') return `<label class="f">${esc(label)}<select class="in" name="${name}" ${req}>${o.opts.map((x) => `<option value="${esc(x[0])}" ${x[0] === o.val ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select></label>`;
+    if (o.type === 'area') return `<label class="f">${esc(label)}<textarea class="in" name="${name}" ${req}>${esc(o.val || '')}</textarea></label>`;
+    return `<label class="f">${esc(label)}<input class="in" name="${name}" type="${o.type || 'text'}" value="${esc(o.val || '')}" ${req} ${o.ph ? `placeholder="${esc(o.ph)}"` : ''}></label>`;
+  };
+
+  /* acts (delegasi klik) */
+  MV.acts = {};
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const f = MV.acts[el.dataset.act];
+    if (f) { e.preventDefault(); Promise.resolve(f(el, e)).then(() => {}); }
+  });
+  MV.commit = (msg) => { MV.save(); MV.render(); if (msg) MV.toast(msg); };
+  MV.acts.copy = async (el) => { try { await navigator.clipboard.writeText(el.dataset.v || ''); MV.toast('Link disalin'); } catch (e) { MV.toast('Gagal menyalin, salin manual'); } };
+  MV.acts.tab = (el) => { MV.tabs[el.dataset.g] = el.dataset.t; MV.render(); };
+  MV.tabs = {};
+  MV.tabBar = (g, list, def) => {
+    const cur = MV.tabs[g] || def || list[0][0];
+    return `<div class="tabs" role="tablist">${list.map((t) => `<button role="tab" aria-selected="${t[0] === cur}" data-act="tab" data-g="${g}" data-t="${t[0]}">${esc(t[1])}${t[2] ? `<span class="badge">${t[2]}</span>` : ''}</button>`).join('')}</div>`;
+  };
+  MV.tabCur = (g, def) => MV.tabs[g] || def;
+
+  /* router */
+  MV.route = () => { const h = location.hash.replace(/^#\/?/, '') || 'general'; const [p, a] = h.split('/'); return { p, a }; };
+  MV.pendingScroll = null;
+
+  function nav(items, cur) {
+    return items.map((i) => i.grp ? `<div class="grp">${esc(i.grp)}</div>` : `<a class="${i.sub ? 'sub' : ''}" href="${i.href}" ${i.on ? 'aria-current="page"' : ''}>${i.ico ? MV.ico(i.ico) : ''}${esc(i.t)}</a>`).join('');
+  }
+  MV.navItems = () => {
+    const r = MV.route(), m = MV.me();
+    const it = [
+      { t: 'Home', href: '#/general', ico: 'home', on: r.p === 'general' },
+      { t: 'Bulletin', href: '#/general/bulletin', sub: 1 }, { t: 'Schedule', href: '#/general/schedule', sub: 1 },
+      { t: 'Statistic', href: '#/general/statistic', sub: 1 }, { t: 'Propose', href: '#/general/propose', sub: 1 },
+      { t: 'Workspace', href: '#/workspace', ico: 'work', on: r.p === 'workspace' || r.p === 'room' },
+    ];
+    MV.ROOMS.filter((x) => MV.can(x.id)).forEach((x) => it.push({ t: x.name, href: '#/room/' + x.id, sub: 1, on: r.p === 'room' && r.a === x.id }));
+    if (m.cat === 'Owner') it.push({ t: 'Owner', href: '#/owner', ico: 'owner', on: r.p === 'owner' });
+    it.push({ t: 'Aturan dan poin', href: '#/rules', ico: 'rule', on: r.p === 'rules' });
+    it.push({ t: 'Website', href: '#/website', ico: 'web', on: r.p === 'website' });
+    it.push({ t: 'Account', href: '#/account', ico: 'user', on: r.p === 'account' });
+    return it;
+  };
+  MV.unread = () => {
+    const m = MV.me(); let n = [];
+    const S = MV.S;
+    if (m.cat === 'Owner') { S.subs.filter((s) => s.status === 'belum').forEach((s) => n.push('Pengajuan baru: ' + (s.cat === 'projek' ? 'Ajukan projek' : s.cat === 'feedback' ? 'Feedback' : s.cat === 'hiatus' ? 'Hiatus' : 'Keberatan poin') + ' dari ' + MV.nick(s.by))); }
+    if (m.room === 'hr') S.subs.filter((s) => (s.cat === 'hiatus' || s.cat === 'poin') && s.status === 'belum').forEach((s) => n.push('Inbox HR: ' + MV.nick(s.by)));
+    if (m.room === 'management') S.contents.filter((c) => c.status === 'dikirim').forEach((c) => n.push('Konten menunggu jadwal: ' + c.title));
+    if (m.room === 'narrator' || m.room === 'editor') S.tasks.filter((t) => t.to === m.id && t.status === 'menunggu').forEach((t) => n.push('Tugas baru: ' + t.type));
+    if (m.room === 'hr') S.tasks.filter((t) => t.status === 'ditolak').forEach((t) => n.push('Tugas ditolak, perlu dicari ulang'));
+    return n;
+  };
+  MV.shell = (inner) => {
+    const m = MV.me(), un = MV.unread();
+    const items = nav(MV.navItems());
+    const sideHtml = `<div class="brand"><i class="notch"></i>Workspace Mineverse</div><nav class="nav" aria-label="Menu utama">${items}</nav>`;
+    const r = MV.route();
+    const hb = [
+      ['#/general', 'home', 'Home', r.p === 'general'], ['#/workspace', 'work', 'Workspace', r.p === 'workspace' || r.p === 'room' || r.p === 'owner'],
+      ['#/general/schedule', 'cal', 'Jadwal', false], ['#/general/propose', 'inbox', 'Propose', false],
+    ];
+    return `<div id="app"><aside class="side desk">${sideHtml}</aside>
+<div class="wrap"><div class="demo-banner" role="note">Demo: data contoh, bukan data asli. Perubahan tersimpan di browser ini saja.</div>
+<header class="top"><button class="btn sm" id="menu-btn" data-act="drawer" aria-label="Buka menu">${MV.ico('menu')}</button>
+<input class="in search" id="q" type="search" placeholder="Cari konten atau staff" aria-label="Quick search">
+<button class="btn sm" popovertarget="bell" aria-label="Notifikasi">${MV.ico('bell')}${un.length ? `<span class="badge">${un.length}</span>` : ''}</button>
+<button class="btn sm" popovertarget="prof">${MV.ico('user')}<span>${esc(m.nick)}</span></button></header>
+<div id="bell" popover><strong>Notifikasi</strong><div class="pop-menu">${un.length ? un.map((x) => `<span class="sm" style="padding:.4rem .6rem">${esc(x)}</span>`).join('') : '<span class="sm mu" style="padding:.4rem .6rem">Belum ada notifikasi.</span>'}</div></div>
+<div id="prof" popover><div class="pop-menu"><span class="sm mu" style="padding:.3rem .7rem">Lihat sebagai</span>${MV.personas().map((p) => `<button data-act="persona" data-k="${p.k}" ${p.k === MV.S.persona ? 'aria-current="true"' : ''}>${p.k === MV.S.persona ? '• ' : ''}${esc(p.t)}</button>`).join('')}<a href="#/poin">Halaman poin publik</a><button data-act="reset">Reset demo</button></div></div>
+<main id="main" tabindex="-1">${inner}</main></div></div>
+<nav class="hotbar" aria-label="Menu cepat">${hb.map((h) => `<a href="${h[0]}" ${h[3] ? 'aria-current="page"' : ''}>${MV.ico(h[1])}${h[2]}</a>`).join('')}<button data-act="drawer">${MV.ico('menu')}Menu</button></nav>
+<dialog id="drawer" closedby="any"><div class="side">${sideHtml}</div></dialog><div id="toast" role="status"></div>`;
+  };
+  MV.acts.drawer = () => document.getElementById('drawer').showModal();
+  MV.acts.persona = (el) => { MV.S.persona = el.dataset.k; MV.save(); location.hash = '#/general'; MV.render(); };
+  MV.acts.reset = async () => { if (await MV.ask('Reset demo', 'Semua perubahan di browser ini dikembalikan ke data contoh awal.', 'Reset', true)) MV.reset(); };
+
+  MV.views = {};
+  MV.render = () => {
+    const root = document.getElementById('root');
+    const r = MV.route();
+    if (r.p === 'poin') { root.innerHTML = MV.views.poinPublic() + '<div id="toast" role="status"></div>'; return; }
+    const v = MV.views[r.p] || MV.views.general;
+    const keepScroll = window.scrollY;
+    root.innerHTML = MV.shell(v(r.a));
+    const d = document.getElementById('drawer');
+    d.addEventListener('click', (e) => { if (e.target.closest('a')) d.close(); });
+    const q = document.getElementById('q');
+    q.addEventListener('keydown', (e) => { if (e.key === 'Enter') MV.search(q.value); });
+    if (MV.pendingScroll) { const t = document.getElementById(MV.pendingScroll); MV.pendingScroll = null; if (t) t.scrollIntoView(); } else window.scrollTo(0, keepScroll);
+  };
+  MV.search = (q) => {
+    q = q.trim().toLowerCase(); if (!q) return;
+    const m = MV.me();
+    const cs = MV.S.contents.filter((c) => c.title.toLowerCase().includes(q));
+    const ss = (m.cat === 'Owner' || m.room === 'hr' ? MV.S.staff : MV.S.staff.filter((s) => s.active)).filter((s) => s.nick.toLowerCase().includes(q));
+    MV.dlg('Hasil cari: ' + q, `<div class="stack">${cs.map((c) => `<div>${esc(c.title)} <span class="tag">${MV.statusLabel[c.status]}</span></div>`).join('')}${ss.map((s) => `<div>${esc(s.nick)} <span class="mu sm">${s.room ? MV.ROOMS.find((r) => r.id === s.room).name : s.div.join(', ')}</span></div>`).join('')}${cs.length + ss.length ? '' : '<p class="mu">Tidak ada hasil.</p>'}</div>`, null);
+  };
+  window.addEventListener('hashchange', () => {
+    const r = MV.route();
+    if (r.p === 'general' && r.a) MV.pendingScroll = 'sec-' + r.a;
+    MV.render();
+  });
+})();

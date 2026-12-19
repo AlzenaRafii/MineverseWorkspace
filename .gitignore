@@ -1,0 +1,11 @@
+# Data asli tidak boleh masuk ke repo publik ini
+*.csv
+*.sqlite
+*.db
+.env
+.env.*
+config.local.*
+secrets*
+*.log
+node_modules/
+.DS_Store
