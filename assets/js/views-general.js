@@ -28,7 +28,6 @@
     const S = MV.S, out = [];
     S.contents.filter((c) => c.status === 'publish' && c.publishDate === ds).forEach((c) => out.push({ k: 'tayang', t: 'Tayang: ' + c.title, d: 'Konten tayang ' + MV.fd(c.publishDate) + '.' }));
     S.contents.filter((c) => c.prodStart && ds >= c.prodStart && ds <= c.postEnd).forEach((c) => out.push({ k: 'produksi', t: c.title, d: `${ds <= c.prodEnd ? 'Produksi' : 'Pasca produksi'}, ${MV.fd(c.prodStart)} sampai ${MV.fd(c.postEnd)}. Creator ${MV.nick(c.by)}, tier ${c.tier}.` }));
-    S.contents.filter((c) => c.publishPlan === ds).forEach((c) => out.push({ k: 'deadline', t: 'Target publish: ' + c.title, d: c.status === 'publish' ? 'Sudah tayang ' + MV.fd(c.publishDate) + '.' : 'Belum tayang.' }));
     S.tasks.filter((x) => x.deadline === ds && x.status !== 'ditolak').forEach((x) => { const c = S.contents.find((y) => y.id === x.contentId); out.push({ k: 'deadline', t: `Deadline ${x.type}: ${c.title}`, d: `Untuk ${MV.nick(x.to)}, status ${x.status}.` }); });
     S.events.filter((e) => e.date === ds).forEach((e) => out.push({ k: 'rapat', t: e.title, d: 'Agenda tim.' }));
     return out;
@@ -55,7 +54,7 @@
         if (activeProduction) spans += `<i class="span inn"></i>`;
       }
       if (layersOn.tayang && S.contents.some((c) => c.status === 'publish' && c.publishDate === ds)) ty = 1;
-      if (layersOn.deadline && (S.contents.some((c) => c.publishPlan === ds) || S.tasks.some((x) => x.deadline === ds && x.status !== 'ditolak'))) dl = 1;
+      if (layersOn.deadline && S.tasks.some((x) => x.deadline === ds && x.status !== 'ditolak')) dl = 1;
       if (layersOn.rapat && S.events.some((e) => e.date === ds)) ra = 1;
       const inM = new Date(ds + 'T12:00:00').getMonth() === calM.m;
       const marker = `${ty ? '<i class="d-ty" aria-label="Tayang"></i>' : ''}${ra ? '<i class="d-ra" aria-label="Rapat"></i>' : ''}${dl ? '<i class="d-dl" aria-label="Deadline"></i>' : ''}`;
