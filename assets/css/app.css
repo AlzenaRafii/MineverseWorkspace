@@ -377,8 +377,8 @@ dialog form{padding:1.5rem}
 .top-left{flex:1}
 .top-left #menu-btn{display:none}
 #app.col .brand{justify-content:center;gap:0;padding-inline:0}
-#app.col .brand .side-collapse{position:absolute;right:.35rem;top:.3rem;width:25px;height:25px;opacity:0}
-#app.col .brand:hover .side-collapse,#app.col .brand .side-collapse:focus-visible{opacity:1}
+#app.col .brand{gap:.1rem}
+#app.col .brand .side-collapse{position:static;width:24px;height:30px;opacity:1}
 #app.col .side-search{display:none}
 #app.col .brand i{margin:0}
 #drawer .side-collapse{display:none}
