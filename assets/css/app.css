@@ -474,3 +474,32 @@ dialog form{padding:1.5rem}
 @media (max-width:560px){.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}.grid.g3 .card{padding:.8rem}.grid.g3 .num{font-size:1.4rem}.grid.g3 .sm{font-size:.72rem}}
 .ss>span:first-child{position:absolute;top:0;left:0}
 .ss>.sr{grid-column:1/-1}
+/* kalender kecil + panel kegiatan di kanan */
+.calwrap{display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr);gap:1.6rem;align-items:start}
+.calbox{display:grid;gap:.9rem}
+.calhead{display:flex;align-items:center;gap:.3rem;padding:0 .2rem}
+.btn.ar{min-height:34px;width:34px;padding:0;justify-content:center;border-radius:50%}
+.btn.ar .ico{width:15px;height:15px;transform:rotate(180deg)}.btn.ar.dn2 .ico{transform:none}
+.mini{gap:2px 0!important;padding:0}
+.mini .h{font-size:.74rem;padding:.2rem 0;color:var(--mu)}
+.mini .c{aspect-ratio:1;min-height:0!important;padding:0;display:grid;place-items:center;background:none!important;border-radius:0;overflow:hidden;box-shadow:none!important}
+.mini .c.out{opacity:.35}
+.mini .dn{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:500;font-size:.86rem;z-index:3}
+.mini .c.today .dn{background:var(--red);color:#fff}
+.mini .c[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--tx)}
+.mini .c.today[aria-pressed=true] .dn{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tx)}
+.mini .span{position:absolute!important;inset:7px 0!important;height:auto!important;bottom:auto!important;background:var(--red-soft)!important;border-radius:0}
+.mini .span.inn{inset:12px 0!important;background:#f3b6b9!important}
+.dots{position:absolute;bottom:2px;left:0;right:0;display:flex;gap:2px;justify-content:center;z-index:3}
+.dots i{width:5px;height:5px;border-radius:50%;display:block}
+.d-dl{background:var(--tx)}.d-hi{background:#9a9a9a}.d-ra{background:#fff;box-shadow:inset 0 0 0 1.5px var(--tx)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:#f3b6b9}
+.sw-deadline{background:var(--tx);border-radius:50%}.sw-hiatus{background:#9a9a9a;border-radius:50%}.sw-rapat{background:#fff;box-shadow:inset 0 0 0 1.5px var(--tx);border-radius:50%}
+.layers{gap:.3rem}.layers label{padding:0 .7rem;font-size:.8rem;min-height:34px;gap:.35rem;background:var(--ink-3)}
+.layers input{width:14px;height:14px;margin:0}
+.detbox{border-left:1px solid var(--line);padding-left:1.6rem;min-height:340px}
+.detbox .det{border-top:0;padding-top:0}
+@media (max-width:760px){.calwrap{grid-template-columns:1fr}.detbox{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:1rem;min-height:0}}
+.mini .span{background:#fcecec!important}
+.mini .span.inn{background:#f4babd!important}
+.mini .c.today .dn{box-shadow:none}

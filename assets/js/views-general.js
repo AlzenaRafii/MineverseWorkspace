@@ -22,6 +22,7 @@
 
   /* kalender berlapis */
   let selD = null;
+  MV.BLNF = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const mkey = () => `${calM.y}-${String(calM.m + 1).padStart(2, '0')}`;
   function dayItems(ds) {
     const S = MV.S, out = [];
@@ -43,16 +44,15 @@
     const next = run.map((c) => c.publishPlan).filter((d) => d && d >= today).sort()[0];
     const first = new Date(calM.y, calM.m, 1), start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
     const days = []; for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); days.push(d.toISOString().slice(0, 10)); }
+    if (!selD) selD = today;
     const cells = days.map((ds) => {
-      let spans = '', evs = '';
-      if (layersOn.produksi) S.contents.filter((c) => c.prodStart).forEach((c) => {
-        if (ds >= c.prodStart && ds <= c.postEnd) { spans += `<i class="span"></i>`; if (ds <= c.prodEnd) spans += `<i class="span inn"></i>`; if (ds === c.prodStart) evs += `<span class="ev produksi" title="${esc(c.title)}">${esc(c.title)}</span>`; }
-      });
-      if (layersOn.deadline) { S.contents.filter((c) => c.publishPlan === ds).forEach((c) => (evs += `<span class="ev deadline">Target: ${esc(c.title)}</span>`)); S.tasks.filter((x) => x.deadline === ds && x.status !== 'ditolak').forEach((x) => (evs += `<span class="ev deadline">Deadline ${esc(x.type)}</span>`)); }
-      if (layersOn.hiatus) S.staff.filter((s) => !s.avail.on && s.avail.from === ds).forEach((s) => (evs += `<span class="ev hiatus">${esc(s.nick)} hiatus</span>`));
-      if (layersOn.rapat) S.events.filter((e) => e.date === ds).forEach((e) => (evs += `<span class="ev rapat">${esc(e.title)}</span>`));
+      let spans = '', dl = 0, hi = 0, ra = 0;
+      if (layersOn.produksi) S.contents.filter((c) => c.prodStart).forEach((c) => { if (ds >= c.prodStart && ds <= c.postEnd) { spans += `<i class="span"></i>`; if (ds <= c.prodEnd) spans += `<i class="span inn"></i>`; } });
+      if (layersOn.deadline && (S.contents.some((c) => c.publishPlan === ds) || S.tasks.some((x) => x.deadline === ds && x.status !== 'ditolak'))) dl = 1;
+      if (layersOn.hiatus && S.staff.some((x) => !x.avail.on && x.avail.from === ds)) hi = 1;
+      if (layersOn.rapat && S.events.some((e) => e.date === ds)) ra = 1;
       const inM = new Date(ds + 'T12:00:00').getMonth() === calM.m;
-      return `<button type="button" class="c ${inM ? '' : 'out'} ${ds === today ? 'today' : ''}" data-act="day" data-d="${ds}" aria-pressed="${ds === selD}" aria-label="${MV.fd(ds)}">${spans}<span class="dn">${+ds.slice(8)}</span>${evs}</button>`;
+      return `<button type="button" class="c ${inM ? '' : 'out'} ${ds === today ? 'today' : ''}" data-act="day" data-d="${ds}" aria-pressed="${ds === selD}" aria-label="${MV.fd(ds)}">${spans}<span class="dn">${+ds.slice(8)}</span><span class="dots">${dl ? '<i class="d-dl"></i>' : ''}${hi ? '<i class="d-hi"></i>' : ''}${ra ? '<i class="d-ra"></i>' : ''}</span></button>`;
     }).join('');
     const opts = []; for (let i = -5; i <= 2; i++) { const d = new Date(t.getFullYear(), t.getMonth() + i, 1); opts.push([`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, `${MV.BLN[d.getMonth()]} ${d.getFullYear()}`]); }
     const det = selD ? (() => { const it = dayItems(selD); return `<div class="det"><h3>${MV.fd(selD)}</h3>${it.length ? it.map((x) => `<div class="di"><span class="ev ${x.k}">${x.k[0].toUpperCase() + x.k.slice(1)}</span><div><strong>${esc(x.t)}</strong><div class="sm mu">${esc(x.d)}</div></div></div>`).join('') : '<p class="mu sm">Tidak ada kegiatan di tanggal ini.</p>'}</div>`; })() : '<p class="mu sm det">Klik tanggal di kalender untuk melihat kegiatan dan deskripsinya.</p>';
@@ -61,13 +61,16 @@
 <div class="grid g3"><div class="card"><div class="mu sm">Konten dipublish</div><div class="num" style="margin-top:.8rem">${pubs.length}</div><div class="mu sm" style="margin-top:.4rem">${MV.BLN[calM.m]} ${calM.y}</div></div>
 <div class="card"><div class="mu sm">Ketepatan waktu</div><div class="num" style="margin-top:.8rem">${pubs.length ? Math.round((good / pubs.length) * 100) + '%' : '-'}</div><div class="bar" style="margin-top:.6rem"><i style="width:${pubs.length ? (good / pubs.length) * 100 : 0}%"></i></div><div class="mu sm" style="margin-top:.4rem">${good} dari ${pubs.length} konten</div></div>
 <div class="card"><div class="mu sm">Sedang berjalan</div><div class="num" style="margin-top:.8rem">${run.length}</div><div class="mu sm" style="margin-top:.4rem">${next ? 'Terdekat tayang ' + MV.fd(next) : 'Belum ada target'}</div></div></div>
-<div class="card stack" style="gap:1rem"><div class="row"><strong>Kalender</strong><span class="sp"></span><span class="layers">${['produksi', 'deadline', 'hiatus', 'rapat'].map((l) => `<label><input type="checkbox" data-act="layer" data-l="${l}" ${layersOn[l] ? 'checked' : ''}> ${l[0].toUpperCase() + l.slice(1)}</label>`).join('')}</span>${canAdd ? '<button class="btn sm pri" data-act="ev-add">Tambah agenda</button>' : ''}</div>
-<div class="cal" role="grid" aria-label="Kalender">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((x) => `<div class="h">${x}</div>`).join('')}${cells}</div>
-<p class="sm mu">Bar tebal: produksi dan pasca produksi. Bar tipis: produksi saja. Pra produksi tidak dijadwalkan.</p>${det}</div></div>
+<div class="card stack" style="gap:1.2rem"><div class="row"><strong>Kalender</strong><span class="sp"></span>${canAdd ? '<button class="btn sm pri" data-act="ev-add">Tambah agenda</button>' : ''}</div>
+<div class="calwrap"><div class="calbox"><div class="calhead"><strong>${MV.BLNF[calM.m]} ${calM.y}</strong><span class="sp"></span><button class="btn sm ar" data-act="cal-prev" aria-label="Bulan sebelumnya">${MV.ico('chev')}</button><button class="btn sm ar dn2" data-act="cal-next" aria-label="Bulan berikutnya">${MV.ico('chev')}</button></div>
+<div class="cal mini" role="grid" aria-label="Kalender">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((x) => `<div class="h">${x}</div>`).join('')}${cells}</div>
+<div class="layers">${[['produksi', 'Produksi'], ['deadline', 'Deadline'], ['hiatus', 'Hiatus'], ['rapat', 'Rapat']].map((l) => `<label><input type="checkbox" data-act="layer" data-l="${l[0]}" ${layersOn[l[0]] ? 'checked' : ''}><i class="sw sw-${l[0]}"></i>${l[1]}</label>`).join('')}</div>
+<p class="sm mu">Pita muda: produksi dan pasca produksi. Pita tua: produksi saja.</p></div>
+<div class="detbox">${det}</div></div></div></div>
 <div class="ss-r"><div class="card ss-list"><div class="row"><h3>Konten dipublish</h3><span class="sp"></span><label class="sr" for="period">Periode</label><select id="period" class="in" data-act="period" style="width:auto;min-height:40px">${opts.map((o) => `<option value="${o[0]}" ${o[0] === key ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
 <div class="ss-scroll">${pubs.length ? pubs.map((c) => `<div class="pi"><div class="row"><strong style="flex:1;min-width:0">${esc(c.title)}</strong><span class="tag ${MV.pubLabel(c) === 'Molor' ? 'warn' : 'ok'}">${MV.pubLabel(c)}</span></div><div class="sm mu">Creator ${esc(MV.nick(c.by))} · tier ${c.tier}</div><div class="sm mu">Tayang ${MV.fd(c.publishDate)}, target ${MV.fd(c.publishPlan)}</div></div>`).join('') : '<p class="mu sm">Belum ada konten yang tayang di bulan ini.</p>'}</div></div></div></section>`;
   }
-  MV.acts.day = (el) => { selD = selD === el.dataset.d ? null : el.dataset.d; MV.pendingScroll = 'sec-schedule'; MV.render(); };
+  MV.acts.day = (el) => { selD = el.dataset.d; MV.pendingScroll = 'sec-schedule'; MV.render(); };
   document.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.act === 'period') { const [y, m] = e.target.value.split('-'); calM = { y: +y, m: +m - 1 }; selD = null; MV.pendingScroll = 'sec-schedule'; MV.render(); } });
   MV.acts['cal-prev'] = () => { calM.m--; if (calM.m < 0) { calM.m = 11; calM.y--; } MV.pendingScroll = 'sec-schedule'; MV.render(); };
   MV.acts['cal-next'] = () => { calM.m++; if (calM.m > 11) { calM.m = 0; calM.y++; } MV.pendingScroll = 'sec-schedule'; MV.render(); };
@@ -105,7 +108,7 @@ ${MV.field('Isi pesan', 'text', { type: 'area', req: 1 })}
     const m = MV.me(), S = MV.S;
     const act = m.room === 'creative' || m.room === 'producer' ? `${S.contents.filter((c) => c.by === m.id && c.status === 'draf').length} draf menunggu dikirim` : m.room === 'narrator' || m.room === 'editor' ? `${S.tasks.filter((t) => t.to === m.id && t.status === 'menunggu').length} tugas menunggu jawabanmu` : m.room === 'management' ? `${S.contents.filter((c) => c.status === 'dikirim').length} konten menunggu dijadwalkan` : m.room === 'hr' ? `${S.subs.filter((s) => (s.cat === 'hiatus' || s.cat === 'poin') && s.status === 'belum').length} pesan baru di Inbox HR` : `${S.subs.filter((s) => s.status === 'belum').length} pengajuan belum dibaca`;
     return `<div class="stack page"><section id="sec-home" class="stack"><div class="row head"><div><div class="greet">${greet()}, ${esc(m.nick)} 👋</div><p class="mu">Berikut ringkasan terbaru aktivitas Mineverse.</p></div><span class="sp"></span><div class="row"><a class="btn" href="#/general/propose">Kirim pengajuan</a><a class="btn pri" href="#/workspace">Ke Workspace</a></div></div>
-<div class="grid g4"><div class="card"><div class="mu sm">Konten berjalan</div><div class="num">${S.contents.filter((c) => c.status === 'terjadwal' || c.status === 'produksi').length}</div></div><div class="card"><div class="mu sm">Sudah publish</div><div class="num">${S.contents.filter((c) => c.status === 'publish').length}</div></div><div class="card"><div class="mu sm">${m.s ? 'Poinmu' : 'Staff aktif'}</div><div class="num">${m.s ? m.s.pts : S.staff.filter((x) => x.active).length}</div></div></div></section>
+</section>
 ${bulletin()}${schedule()}${propose()}</div>`;
   };
 
