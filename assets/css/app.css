@@ -2,7 +2,7 @@
 :root{
   --ink-0:#ececec;--ink-1:#ffffff;--ink-2:#ffffff;--ink-3:#f4f4f4;--line:#e7e7e7;
   --tx:#141414;--mu:#767676;--red:#e5252a;--red-hot:#c81d22;--red-deep:#fbe3e3;
-  --ok:#2f7a55;--warn:#8a5a00;--side:248px;--r:20px;
+  --ok:#2f7a55;--warn:#8a5a00;--side:236px;--r:20px;
 }
 *{box-sizing:border-box;margin:0}
 html{color-scheme:light}
@@ -16,7 +16,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mu{color:var(--mu)}.sm{font-size:.85rem}.row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}.sp{flex:1}
 .stack{display:grid;gap:1.25rem}
 /* shell */
-#app{display:grid;grid-template-columns:calc(var(--side) + 16px) 1fr;min-height:100dvh}
+#app{display:grid;grid-template-columns:var(--side) 1fr;min-height:100dvh}
 .side{background:#fff;padding:1.4rem 1rem;border-radius:var(--r);overflow:auto}
 .side.desk{position:sticky;top:16px;height:calc(100dvh - 32px);margin:16px 0 16px 16px}
 .brand{display:flex;align-items:center;gap:.7rem;font-weight:700;padding:.2rem .6rem 1.4rem}
@@ -120,3 +120,47 @@ dialog menu{display:flex;gap:.6rem;justify-content:flex-end;padding:0;flex-wrap:
 .tabs{justify-self:start}
 .nav .sub[aria-current=page]{background:var(--ink-3);color:var(--tx);font-weight:600}
 .card .btn.pri,.tbl .btn.pri{background:var(--tx);border-color:var(--tx)}.card .btn.pri:hover{background:#333}
+
+/* sidebar gaya Cloudflare */
+.side{border-radius:0;padding:.8rem .6rem;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.side.desk{position:sticky;top:0;height:100dvh;margin:0}
+.brand{padding:.3rem .6rem 1rem;font-size:.9rem}
+.brand i{width:24px;height:24px;border-radius:7px}
+.nav{flex:1}
+.nav a{font-size:.8125rem;padding:.5rem .65rem;min-height:36px;border-radius:8px;gap:.65rem;display:flex;align-items:center;text-decoration:none;color:#444}
+.nav a:hover{background:var(--ink-3);color:var(--tx)}
+.nav a[aria-current=page]{background:#f0f0f0;color:var(--tx);font-weight:600}
+.nav .ico{width:17px;height:17px}
+.nav .gh{display:flex;align-items:center}
+.nav .gh a{flex:1;min-width:0}
+.chev{background:none;border:0;width:32px;height:32px;display:grid;place-items:center;cursor:pointer;color:var(--mu);border-radius:8px}
+.chev:hover{background:var(--ink-3)}
+.chev .ico{width:15px;height:15px;transition:transform .15s}
+.chev[aria-expanded=false] .ico{transform:rotate(-90deg)}
+.kids{margin:2px 0 6px 1.3rem;padding-left:.5rem;border-left:1px solid #d9d9d9;display:grid;gap:2px}
+.kids a{font-size:.8rem;min-height:32px;padding:.35rem .6rem}
+.colbtn{display:flex;align-items:center;gap:.65rem;background:none;border:0;padding:.5rem .65rem;font-size:.8rem;color:var(--mu);cursor:pointer;border-radius:8px;min-height:36px;border-top:1px solid var(--line);margin-top:.5rem;border-radius:0}
+.colbtn:hover{color:var(--tx)}
+#app.col{grid-template-columns:60px 1fr}
+.col .lbl,.col .chev,.col .kids,.col .brand span{display:none}
+.col .nav a,.col .colbtn{justify-content:center;padding:.5rem}
+.col .brand{justify-content:center;padding:.3rem 0 1rem}
+.col .side{padding:.8rem .4rem}
+#drawer .colbtn{display:none}
+/* topbar putih, rata dengan konten */
+.top{background:var(--ink-0)}
+/* layout kanan lebih rapi */
+.wrap{max-width:1180px}
+section.stack>.row:first-child{min-height:44px}
+.grid.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.col-card{display:flex;flex-direction:column;gap:.5rem}
+.col-card .foot{margin-top:auto;padding-top:.8rem;border-top:1px solid var(--line)}
+.col-card p{flex:0}
+.grid>.card{display:flex;flex-direction:column}
+.cal{padding:0;background:none}
+.cal .c{min-height:96px}
+@media (max-width:820px){.cal .c{min-height:60px}}
+.nav{align-content:start}
+.pin{box-shadow:inset 0 0 0 1px var(--tx)}
+.col-card .foot{flex-wrap:nowrap;gap:.4rem}.col-card .foot .btn{padding:.3rem .7rem;white-space:nowrap}
+.brand{font-size:.85rem;white-space:nowrap}

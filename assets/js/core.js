@@ -32,6 +32,9 @@
       inbox: 'M3 5h18v14H3zM3 13h5l1 3h6l1-3h5', menu: 'M4 6h16M4 12h16M4 18h16', bell: 'M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4',
       owner: 'M12 3l3 6 6 1-4.5 4.5L18 21l-6-3-6 3 1.5-6.5L3 10l6-1z', web: 'M3 4h18v16H3zM3 9h18', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
       search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5', rule: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
+      chart: 'M4 20V10M10 20V4M16 20v-8M22 20H2', mega: 'M3 11v3l12 5V6L3 11zM18 9a4 4 0 010 6', chev: 'M6 9l6 6 6-6', panel: 'M3 4h18v16H3zM9 4v16',
+      creative: 'M12 20l8-8-5-5-8 8v5zM14 6l4 4', narrator: 'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4', editor: 'M4 5h16v14H4zM8 5v14M16 5v14',
+      producer: 'M5 4l14 8-14 8z', management: 'M3 7h18v13H3zM8 7V4h8v3', hr: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M17 8a3 3 0 010 6M21 20a5 5 0 00-4-5',
     }[n] || '';
     return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
   };
@@ -105,24 +108,35 @@
   MV.route = () => { const h = location.hash.replace(/^#\/?/, '') || 'general'; const [p, a] = h.split('/'); return { p, a }; };
   MV.pendingScroll = null;
 
-  function nav(items, cur) {
-    return items.map((i) => i.grp ? `<div class="grp">${esc(i.grp)}</div>` : `<a class="${i.sub ? 'sub' : ''}" href="${i.href}" ${i.on ? 'aria-current="page"' : ''}>${i.ico ? MV.ico(i.ico) : ''}${esc(i.t)}</a>`).join('');
+  MV.ui = (() => { try { return JSON.parse(localStorage.getItem('mv-ui')) || {}; } catch (e) { return {}; } })();
+  MV.ui.open = MV.ui.open || {};
+  const saveUi = () => { try { localStorage.setItem('mv-ui', JSON.stringify(MV.ui)); } catch (e) {} };
+  const L = (i) => `<a href="${i.href}" ${i.on ? 'aria-current="page"' : ''} title="${esc(i.t)}">${MV.ico(i.ico)}<span class="lbl">${esc(i.t)}</span></a>`;
+  function nav(items) {
+    return items.map((i) => {
+      if (!i.kids) return L(i);
+      const open = MV.ui.open[i.k] !== false;
+      return `<div class="g"><div class="gh">${L(i)}<button class="chev" data-act="grp" data-k="${i.k}" aria-expanded="${open}" aria-label="Buka atau tutup ${esc(i.t)}">${MV.ico('chev')}</button></div><div class="kids" ${open ? '' : 'hidden'}>${i.kids.map(L).join('')}</div></div>`;
+    }).join('');
   }
   MV.navItems = () => {
     const r = MV.route(), m = MV.me();
     const it = [
-      { t: 'Home', href: '#/general', ico: 'home', on: r.p === 'general' },
-      { t: 'Bulletin', href: '#/general/bulletin', sub: 1 }, { t: 'Schedule', href: '#/general/schedule', sub: 1 },
-      { t: 'Statistic', href: '#/general/statistic', sub: 1 }, { t: 'Propose', href: '#/general/propose', sub: 1 },
-      { t: 'Workspace', href: '#/workspace', ico: 'work', on: r.p === 'workspace' || r.p === 'room' },
+      { k: 'general', t: 'General', href: '#/general', ico: 'home', on: r.p === 'general' && !r.a, kids: [
+        { t: 'Bulletin', href: '#/general/bulletin', ico: 'mega', on: r.p === 'general' && r.a === 'bulletin' },
+        { t: 'Schedule', href: '#/general/schedule', ico: 'cal', on: r.p === 'general' && r.a === 'schedule' },
+        { t: 'Statistic', href: '#/general/statistic', ico: 'chart', on: r.p === 'general' && r.a === 'statistic' },
+        { t: 'Propose', href: '#/general/propose', ico: 'inbox', on: r.p === 'general' && r.a === 'propose' }] },
+      { k: 'workspace', t: 'Workspace', href: '#/workspace', ico: 'work', on: r.p === 'workspace', kids: MV.ROOMS.filter((x) => MV.can(x.id)).map((x) => ({ t: x.name, href: '#/room/' + x.id, ico: x.id, on: r.p === 'room' && r.a === x.id })) },
     ];
-    MV.ROOMS.filter((x) => MV.can(x.id)).forEach((x) => it.push({ t: x.name, href: '#/room/' + x.id, sub: 1, on: r.p === 'room' && r.a === x.id }));
     if (m.cat === 'Owner') it.push({ t: 'Owner', href: '#/owner', ico: 'owner', on: r.p === 'owner' });
     it.push({ t: 'Aturan dan poin', href: '#/rules', ico: 'rule', on: r.p === 'rules' });
     it.push({ t: 'Website', href: '#/website', ico: 'web', on: r.p === 'website' });
     it.push({ t: 'Account', href: '#/account', ico: 'user', on: r.p === 'account' });
     return it;
   };
+  MV.acts.grp = (el) => { MV.ui.open[el.dataset.k] = el.getAttribute('aria-expanded') !== 'true'; saveUi(); MV.render(); };
+  MV.acts.collapse = () => { MV.ui.col = !MV.ui.col; saveUi(); MV.render(); };
   MV.unread = () => {
     const m = MV.me(); let n = [];
     const S = MV.S;
@@ -136,13 +150,13 @@
   MV.shell = (inner) => {
     const m = MV.me(), un = MV.unread();
     const items = nav(MV.navItems());
-    const sideHtml = `<div class="brand"><i></i>Workspace Mineverse</div><nav class="nav" aria-label="Menu utama">${items}</nav>`;
+    const sideHtml = `<div class="brand"><i></i><span class="lbl">Mineverse Workspace</span></div><nav class="nav" aria-label="Menu utama">${items}</nav>`;
     const r = MV.route();
     const hb = [
       ['#/general', 'home', 'Home', r.p === 'general'], ['#/workspace', 'work', 'Workspace', r.p === 'workspace' || r.p === 'room' || r.p === 'owner'],
       ['#/general/schedule', 'cal', 'Jadwal', false], ['#/general/propose', 'inbox', 'Propose', false],
     ];
-    return `<div id="app"><aside class="side desk">${sideHtml}</aside>
+    return `<div id="app" class="${MV.ui.col ? 'col' : ''}"><aside class="side desk">${sideHtml}<button class="colbtn" data-act="collapse" aria-label="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}">${MV.ico('panel')}<span class="lbl">Kecilkan menu</span></button></aside>
 <div class="wrap">
 <header class="top"><button class="btn sm" id="menu-btn" data-act="drawer" aria-label="Buka menu">${MV.ico('menu')}</button>
 <input class="in search" id="q" type="search" placeholder="Cari konten atau staff" aria-label="Quick search">
