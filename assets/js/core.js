@@ -32,7 +32,7 @@
       inbox: 'M3 5h18v14H3zM3 13h5l1 3h6l1-3h5', menu: 'M4 6h16M4 12h16M4 18h16', bell: 'M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4',
       owner: 'M12 3l3 6 6 1-4.5 4.5L18 21l-6-3-6 3 1.5-6.5L3 10l6-1z', web: 'M3 4h18v16H3zM3 9h18', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
       search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5', rule: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
-      chart: 'M4 20V10M10 20V4M16 20v-8M22 20H2', mega: 'M3 11v3l12 5V6L3 11zM18 9a4 4 0 010 6', chev: 'M6 9l6 6 6-6', panel: 'M3 4h18v16H3zM9 4v16',
+      chart: 'M4 20V10M10 20V4M16 20v-8M22 20H2', plus: 'M12 5v14M5 12h14', mega: 'M3 11v3l12 5V6L3 11zM18 9a4 4 0 010 6', chev: 'M6 9l6 6 6-6', panel: 'M3 4h18v16H3zM9 4v16',
       creative: 'M12 20l8-8-5-5-8 8v5zM14 6l4 4', narrator: 'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4', editor: 'M4 5h16v14H4zM8 5v14M16 5v14',
       producer: 'M5 4l14 8-14 8z', management: 'M3 7h18v13H3zM8 7V4h8v3', hr: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M17 8a3 3 0 010 6M21 20a5 5 0 00-4-5',
     }[n] || '';
@@ -125,8 +125,7 @@
     const it = [
       { k: 'general', t: 'General', href: '#/general', ico: 'home', on: r.p === 'general' && !r.a, kids: [
         { t: 'Bulletin', href: '#/general/bulletin', ico: 'mega', on: r.p === 'general' && r.a === 'bulletin' },
-        { t: 'Schedule', href: '#/general/schedule', ico: 'cal', on: r.p === 'general' && r.a === 'schedule' },
-        { t: 'Statistic', href: '#/general/statistic', ico: 'chart', on: r.p === 'general' && r.a === 'statistic' },
+        { t: 'Statistic', href: '#/general/statistic', ico: 'chart', on: r.p === 'general' && r.a === 'statistic' }, { t: 'Schedule', href: '#/general/schedule', ico: 'cal', on: r.p === 'general' && r.a === 'schedule' },
         { t: 'Propose', href: '#/general/propose', ico: 'inbox', on: r.p === 'general' && r.a === 'propose' }] },
       { k: 'workspace', t: 'Workspace', href: '#/workspace', ico: 'work', on: r.p === 'workspace', kids: MV.roomStaff().map((x) => ({ t: MV.isOwner() ? `${MV.ROOMS.find((q) => q.id === x.room).name} · ${x.nick}` : MV.ROOMS.find((q) => q.id === x.room).name, href: '#/room/' + x.id, ico: x.room, on: r.p === 'room' && r.a === x.id })) },
     ];
@@ -159,7 +158,7 @@
     ];
     return `<div id="app" class="${MV.ui.col ? 'col' : ''}"><aside class="side desk">${sideHtml}</aside>
 <div class="wrap">
-<header class="top"><div class="top-left"><button class="btn sm" id="menu-btn" data-act="drawer" aria-label="Buka menu">${MV.ico('menu')}</button>${r.p === 'general' ? `<div class="page-crumb top-crumb"><span>${MV.ico('home')}</span><span>Overview</span><i>/</i><strong>Dashboard</strong></div>` : ''}</div><div class="top-actions"><a class="top-icon" href="#/account" aria-label="Pengaturan akun" title="Pengaturan">${MV.ico('rule')}</a><button class="top-icon notify-btn" popovertarget="bell" aria-label="Notifikasi" title="Notifikasi">${MV.ico('bell')}${un.length ? `<span class="badge">${un.length}</span>` : ''}</button><button class="top-account" popovertarget="prof"><span class="top-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span>${esc(m.nick)}</span>${MV.ico('chev')}</button></div></header>
+<header class="top"><div class="top-left"><button class="btn sm" id="menu-btn" data-act="drawer" aria-label="Buka menu">${MV.ico('menu')}</button><div class="page-crumb top-crumb"><span>${MV.ico('home')}</span><a href="${MV.crumb(r)[1]}">${esc(MV.crumb(r)[0])}</a><i>/</i><strong id="crumb-cur">${esc(MV.crumb(r)[2])}</strong></div></div><div class="top-actions"><a class="top-icon" href="#/account" aria-label="Pengaturan akun" title="Pengaturan">${MV.ico('rule')}</a><button class="top-icon notify-btn" popovertarget="bell" aria-label="Notifikasi" title="Notifikasi">${MV.ico('bell')}${un.length ? `<span class="badge">${un.length}</span>` : ''}</button><button class="top-account" popovertarget="prof"><span class="top-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span>${esc(m.nick)}</span>${MV.ico('chev')}</button></div></header>
 <div id="bell" popover><strong>Notifikasi</strong><div class="pop-menu">${un.length ? un.map((x) => `<span class="sm" style="padding:.4rem .6rem">${esc(x)}</span>`).join('') : '<span class="sm mu" style="padding:.4rem .6rem">Belum ada notifikasi.</span>'}</div></div>
 <div id="prof" popover><div class="pop-menu"><span class="sm mu" style="padding:.3rem .7rem">Lihat sebagai</span>${MV.personas().map((p) => `<button data-act="persona" data-k="${p.k}" ${p.k === MV.S.persona ? 'aria-current="true"' : ''}>${p.k === MV.S.persona ? '• ' : ''}${esc(p.t)}</button>`).join('')}<a href="#/poin">Halaman poin publik</a><button data-act="reset">Reset demo</button></div></div>
 <main id="main" tabindex="-1">${inner}<p class="demo-banner" role="note">Demo: data contoh, bukan data asli. Perubahan tersimpan di browser ini saja.</p></main></div></div>
@@ -170,6 +169,11 @@
   MV.acts.persona = (el) => { MV.S.persona = el.dataset.k; MV.save(); location.hash = '#/general'; MV.render(); };
   MV.acts.reset = async () => { if (await MV.ask('Reset demo', 'Semua perubahan di browser ini dikembalikan ke data contoh awal.', 'Reset', true)) MV.reset(); };
 
+  MV.crumb = (r) => {
+    const m = { general: ['General', '#/general', 'Home'], workspace: ['Workspace', '#/workspace', 'Semua ruang'], owner: ['Owner', '#/owner', 'Ruang Owner'], rules: ['Aturan', '#/rules', 'Aturan dan poin'], website: ['Website', '#/website', 'Website'], account: ['Account', '#/account', 'Account'] };
+    if (r.p === 'room') { const st = MV.staffBy(r.a) || MV.roomStaff().find((x) => x.room === r.a); const ro = st && MV.ROOMS.find((q) => q.id === st.room); return ['Workspace', '#/workspace', ro ? ro.name : 'Ruang']; }
+    return m[r.p] || m.general;
+  };
   MV.views = {};
   MV.render = () => {
     const root = document.getElementById('root');
@@ -178,6 +182,8 @@
     const v = MV.views[r.p] || MV.views.general;
     const keepScroll = window.scrollY;
     root.innerHTML = MV.shell(v(r.a));
+    if (MV.lastHash !== location.hash) { document.getElementById('main').classList.add('enter'); MV.lastHash = location.hash; }
+    MV.spy(r);
     const d = document.getElementById('drawer');
     d.addEventListener('click', (e) => { if (e.target.closest('a')) d.close(); });
     document.querySelectorAll('.side-search input').forEach((q) => {
@@ -185,6 +191,23 @@
     });
     if (MV.pendingScroll) { const t = document.getElementById(MV.pendingScroll); MV.pendingScroll = null; if (t) t.scrollIntoView(); } else window.scrollTo(0, keepScroll);
   };
+  MV.spy = (r) => {
+    if (MV.spyFn) window.removeEventListener('scroll', MV.spyFn);
+    MV.spyFn = null;
+    if (r.p !== 'general') return;
+    const names = [['sec-home', 'Home'], ['sec-bulletin', 'Bulletin'], ['sec-statistic', 'Statistic'], ['sec-schedule', 'Schedule'], ['sec-propose', 'Propose']];
+    let raf = 0;
+    MV.spyFn = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; let cur = 'Home'; names.forEach(([id, n]) => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= 140) cur = n; }); const c = document.getElementById('crumb-cur'); if (c && c.textContent !== cur) c.textContent = cur; }); };
+    window.addEventListener('scroll', MV.spyFn, { passive: true });
+    MV.spyFn();
+  };
+  /* popover: muncul di bawah tombolnya */
+  document.addEventListener('toggle', (e) => {
+    const el = e.target; if (!el.matches || !el.matches('[popover]') || e.newState !== 'open' || !el.id) return;
+    const b = document.querySelector(`[popovertarget="${el.id}"]`); if (!b) return;
+    const rc = b.getBoundingClientRect();
+    el.style.top = rc.bottom + 8 + 'px'; el.style.left = 'auto'; el.style.right = Math.max(8, innerWidth - rc.right) + 'px';
+  }, true);
   MV.search = (q) => {
     q = q.trim().toLowerCase(); if (!q) return;
     const m = MV.me();

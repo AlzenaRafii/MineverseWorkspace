@@ -523,3 +523,53 @@ dialog form{padding:1.5rem}
 .bc.on .btn{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
 .bc.on .btn:hover{background:rgba(255,255,255,.3)}
 @media (max-width:560px){.bul{padding:1.1rem;border-radius:22px}.bc{flex-basis:84%}}
+/* ===== perbaikan: dialog di tengah, popover di bawah tombol, dropdown kustom, animasi ===== */
+dialog{margin:auto}
+.bul .btn.add{background:#fff;border-color:#fff;color:var(--tx)}
+.bul .btn.add:hover{background:#f6f6f6}
+.bul .btn.add .ico{width:15px;height:15px}
+.page-crumb a{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.page-crumb a:hover{color:#333}
+/* propose */
+.pills{display:flex;flex-wrap:wrap;gap:.45rem}
+.pills label{position:relative;cursor:pointer}
+.pills input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.pills span{display:inline-block;padding:.5rem 1rem;border-radius:999px;background:var(--ink-3);color:#444;font-size:.86rem;transition:background-color .15s,color .15s,transform .12s}
+.pills label:hover span{background:#ebebeb}
+.pills input:checked+span{background:var(--tx);color:#fff}
+.pills input:focus-visible+span{outline:2px solid var(--tx);outline-offset:2px}
+.pills label:active span{transform:scale(.96)}
+.note{background:#fdeaea;color:#8a1c20;border-radius:12px;padding:.6rem .9rem;font-size:.84rem;max-width:none}
+/* dropdown kustom (Chrome dan Edge terbaru; browser lain tetap native) */
+select.in,#period{appearance:base-select;cursor:pointer}
+select.in::picker-icon,#period::picker-icon{transition:transform .2s;color:var(--mu)}
+select.in:open::picker-icon,#period:open::picker-icon{transform:rotate(180deg)}
+::picker(select){appearance:base-select;border:0;border-radius:16px;padding:.4rem;margin-top:6px;background:#fff;box-shadow:0 18px 50px rgb(0 0 0/.16);opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .16s,display .16s allow-discrete,overlay .16s allow-discrete}
+::picker(select):popover-open{opacity:1;transform:none}
+@starting-style{::picker(select):popover-open{opacity:0;transform:translateY(-6px)}}
+select option{padding:.55rem .85rem;border-radius:10px;font:inherit;cursor:pointer;transition:background-color .12s}
+select option:hover,select option:focus-visible{background:#f3f3f3}
+select option:checked{background:#fdeaea;color:var(--red-hot);font-weight:600}
+select option::checkmark{display:none}
+/* animasi */
+.btn,.nav a,.tabs button,.chev,.top-icon,.top-account,.layers label,.workspace-enter{transition:background-color .15s,color .15s,border-color .15s,transform .12s,box-shadow .15s}
+.btn:active,.tabs button:active,.top-icon:active,.top-account:active,.layers label:active{transform:scale(.96)}
+.mini .dn{transition:background-color .15s,box-shadow .15s,transform .12s}
+.mini .c:hover .dn{background:#efefef}.mini .c.today:hover .dn{background:var(--red-hot)}
+.mini .c:active .dn{transform:scale(.9)}
+.bc,.workspace-tile,.pi{transition:transform .2s ease,box-shadow .2s ease}
+.bc:hover,.workspace-tile:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgb(0 0 0/.08)}
+.chev .ico{transition:transform .2s}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes slidein{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+dialog[open]{animation:pop .24s cubic-bezier(.2,.8,.2,1)}
+dialog[open]::backdrop{animation:fade .2s ease-out}
+#drawer[open]{animation:slidein .26s cubic-bezier(.2,.8,.2,1)}
+[popover]:popover-open{animation:pop .18s cubic-bezier(.2,.8,.2,1);transform-origin:top right}
+#toast.on{animation:toastin .25s ease-out}
+#main.enter{animation:rise .3s ease-out}
+@media (prefers-reduced-motion:reduce){dialog[open],#drawer[open],[popover]:popover-open,#toast.on,#main.enter{animation:none!important}}
+#sec-propose .ss-r{min-height:0}
