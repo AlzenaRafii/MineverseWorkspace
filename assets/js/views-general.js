@@ -84,31 +84,45 @@
   /* propose */
   const CATS = { feedback: 'Feedback atau kritik', projek: 'Ajukan projek', hiatus: 'Hiatus', poin: 'Keberatan poin' };
   const ROUTE = { feedback: 'Dikirim ke Owner', projek: 'Dikirim ke Owner', hiatus: 'Dikirim ke Owner dan HR', poin: 'Dikirim ke Owner dan HR' };
+  const PH = { feedback: 'Contoh: Saran format rapat', projek: 'Contoh: Projek series baru', hiatus: 'Contoh: Hiatus dua minggu', poin: 'Contoh: Keberatan potongan poin' };
   MV.CATS = CATS;
   function propose() {
     const m = MV.me(); const mine = MV.S.subs.filter((x) => x.by === m.id);
     const st = (x) => (x === 'belum' ? 'Belum dibaca' : x === 'dibaca' ? 'Dibaca' : 'Diproses');
-    const form = m.id ? `<form class="card stack" id="subform" style="gap:1.2rem"><div><h3>Kirim pengajuan</h3><p class="sm mu">Pilih jenisnya, lalu tulis pesanmu.</p></div>
-<div class="pills" role="radiogroup" aria-label="Kategori">${Object.entries(CATS).map(([k, v], i) => `<label><input type="radio" name="cat" value="${k}" ${i === 0 ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div>
+    const form = m.id ? `<form class="card stack" id="subform" style="gap:1.2rem"><div><h3>Kirim pengajuan</h3><p class="sm mu">Beri judul, pilih setup cepat, lalu tulis pesanmu.</p></div>
+${MV.field('Judul pengajuan', 'title', { req: 1, ph: PH.feedback })}
+<div class="stack" style="gap:.5rem"><span class="qs-t" id="qs-l">Setup cepat</span><div class="pills" role="radiogroup" aria-labelledby="qs-l">${Object.entries(CATS).map(([k, v], i) => `<label><input type="radio" name="cat" value="${k}" ${i === 0 ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></div>
 ${MV.field('Isi pesan', 'text', { type: 'area', req: 1, ph: 'Tulis di sini' })}
-<div id="hi" class="row" style="display:none;align-items:stretch"><label class="f" style="flex:1;min-width:150px">Hiatus dari<input class="in" type="date" name="from"></label><label class="f" style="flex:1;min-width:150px">Sampai<input class="in" type="date" name="to"></label></div>
+<div class="stack" style="gap:.6rem"><label class="tgl"><input type="checkbox" name="usedate"><span class="trk"></span><span>Pakai tanggal (opsional)</span></label>
+<div id="hi" class="row" style="display:none;align-items:stretch"><label class="f" style="flex:1;min-width:150px">Mulai tanggal<input class="in" type="date" name="from"></label><label class="f" style="flex:1;min-width:150px">Sampai tanggal<input class="in" type="date" name="to"></label></div></div>
 <p class="note" id="rt">${ROUTE.feedback}. Nama pengirim tercatat, tidak ada anonim.</p>
 <div class="row"><span class="sp"></span><button class="btn pri" type="submit">Kirim</button></div></form>` : '<div class="card"><h3>Kirim pengajuan</h3><p class="sm mu" style="margin-top:.4rem">Owner tidak mengirim pengajuan. Ganti ke akun staff lewat menu profil untuk mencoba.</p></div>';
     return `<section id="sec-propose" class="ss"><h2 class="sr">Propose</h2><div class="ss-l">${form}</div>
-<div class="ss-r"><div class="card ss-list"><div class="row"><h3>Pengajuanmu</h3><span class="sp"></span><span class="mu sm">${mine.length}</span></div><div class="ss-scroll">${mine.length ? mine.map((x) => `<div class="pi"><div class="row"><strong style="flex:1;min-width:0">${CATS[x.cat]}</strong><span class="tag ${x.status === 'diproses' ? 'ok' : x.status === 'dibaca' ? 'warn' : ''}">${st(x.status)}</span></div><p class="sm" style="margin:.2rem 0">${esc(x.text)}</p><div class="sm mu">${MV.fd(x.date)}</div></div>`).join('') : '<p class="mu sm">Belum ada pengajuan.</p>'}</div></div></div></section>`;
+<div class="ss-r"><div class="card ss-list"><div class="row"><h3>Pengajuanmu</h3><span class="sp"></span><span class="mu sm">${mine.length}</span></div><div class="ss-scroll">${mine.length ? mine.map((x) => `<div class="pi"><div class="row"><strong style="flex:1;min-width:0">${esc(x.title || CATS[x.cat])}</strong><span class="tag ${x.status === 'diproses' ? 'ok' : x.status === 'dibaca' ? 'warn' : ''}">${st(x.status)}</span></div>${x.title ? `<div class="sm mu">${CATS[x.cat]}</div>` : ''}<p class="sm" style="margin:.2rem 0">${esc(x.text)}</p>${x.from ? `<div class="sm mu">Tanggal ${MV.fd(x.from)} sampai ${MV.fd(x.to)}</div>` : ''}<div class="sm mu">${MV.fd(x.date)}</div></div>`).join('') : '<p class="mu sm">Belum ada pengajuan.</p>'}</div></div></div></section>`;
   }
+  const setDate = (F) => { const on = F.elements.usedate.checked; document.getElementById('hi').style.display = on ? '' : 'none'; F.elements.from.required = on; F.elements.to.required = on; };
   document.addEventListener('submit', (e) => {
     if (e.target.id !== 'subform') return; e.preventDefault();
-    const f = new FormData(e.target), cat = f.get('cat');
-    MV.S.subs.unshift({ id: MV.uid('p'), cat, by: MV.me().id, text: f.get('text'), from: f.get('from') || null, to: f.get('to') || null, status: 'belum', date: MV.today() });
+    const f = new FormData(e.target), cat = f.get('cat'), d = !!f.get('usedate');
+    const from = d ? f.get('from') || null : null, to = d ? f.get('to') || null : null;
+    if (from && to && to < from) { MV.toast('Tanggal sampai harus sama atau setelah tanggal mulai'); return; }
+    MV.S.subs.unshift({ id: MV.uid('p'), cat, by: MV.me().id, title: (f.get('title') || '').trim(), text: f.get('text'), from, to, status: 'belum', date: MV.today() });
     MV.commit('Terkirim. ' + ROUTE[cat]);
   });
-  document.addEventListener('change', (e) => { if (e.target.name === 'cat' && e.target.form && e.target.form.id === 'subform') { document.getElementById('rt').textContent = ROUTE[e.target.value] + '. Nama pengirim tercatat, tidak ada anonim.'; document.getElementById('hi').style.display = e.target.value === 'hiatus' ? '' : 'none'; } });
-
+  document.addEventListener('change', (e) => {
+    const t = e.target; if (!t.form || t.form.id !== 'subform') return;
+    const F = t.form;
+    if (t.name === 'cat') {
+      document.getElementById('rt').textContent = ROUTE[t.value] + '. Nama pengirim tercatat, tidak ada anonim.';
+      F.elements.title.placeholder = PH[t.value];
+      F.elements.usedate.checked = t.value === 'hiatus'; setDate(F);
+    }
+    if (t.name === 'usedate') setDate(F);
+  });
   V.general = () => {
     const m = MV.me(), S = MV.S;
     const act = m.room === 'creative' || m.room === 'producer' ? `${S.contents.filter((c) => c.by === m.id && c.status === 'draf').length} draf menunggu dikirim` : m.room === 'narrator' || m.room === 'editor' ? `${S.tasks.filter((t) => t.to === m.id && t.status === 'menunggu').length} tugas menunggu jawabanmu` : m.room === 'management' ? `${S.contents.filter((c) => c.status === 'dikirim').length} konten menunggu dijadwalkan` : m.room === 'hr' ? `${S.subs.filter((s) => (s.cat === 'hiatus' || s.cat === 'poin') && s.status === 'belum').length} pesan baru di Inbox HR` : `${S.subs.filter((s) => s.status === 'belum').length} pengajuan belum dibaca`;
-    return `<div class="stack page"><section id="sec-home" class="stack"><div class="row head"><div><div class="greet">${greet()}, ${esc(m.nick)} 👋</div><p class="mu">Berikut ringkasan terbaru aktivitas Mineverse.</p></div><span class="sp"></span><div class="row"><a class="btn" href="#/general/propose">Kirim pengajuan</a><a class="btn pri" href="#/workspace">Ke Workspace</a></div></div>
+    return `<div class="stack page"><section id="sec-home" class="stack"><div class="row head"><div><div class="greet">${greet()}, ${esc(m.nick)} 👋</div><p class="mu">Berikut ringkasan terbaru aktivitas Mineverse.</p></div><span class="sp"></span><div class="row"><a class="btn wht" href="#/general/propose">Kirim pengajuan</a><a class="btn pri" href="#/workspace">Ke Workspace</a></div></div>
 </section>
 ${bulletin()}${schedule()}${propose()}</div>`;
   };
