@@ -98,10 +98,10 @@ ${MV.field('Isi pesan', 'text', { type: 'area', req: 1 })}
 ${bulletin()}${schedule()}${statistic()}${propose()}</div>`;
   };
 
-  V.workspace = () => `<div class="stack"><h1>Workspace</h1><p class="mu">Pilih ruang. Kamu hanya bisa masuk ke ruangmu sendiri.</p><div class="grid">${MV.ROOMS.map((r) => {
+  V.workspace = () => `<div class="stack workspace-page"><header class="workspace-intro"><div><span class="eyebrow">MINEVERSE / DIVISIONS</span><h1>Workspace</h1><p class="mu">Semua ruang kerja Mineverse dalam satu tempat.</p></div><span class="workspace-count">${MV.ROOMS.filter((r) => MV.can(r.id)).length} <small>ruang tersedia</small></span></header><div class="workspace-bento">${MV.ROOMS.map((r, i) => {
     const ok = MV.can(r.id), st = MV.S.staff.filter((s) => s.room === r.id && s.active);
     const av = st.filter((s) => s.avail.on).length;
-    return `<article class="card room"><div class="pic">${esc(r.name)}</div><div class="in-b"><div class="row"><h3>${r.name}</h3><span class="sp"></span><span class="tag ${av ? 'ok' : 'warn'}">${av ? 'Available' : 'Tidak available'}</span></div><p class="sm mu">${r.desc}</p><div class="sm mu">${st.length} staff</div>${ok ? `<a class="btn pri" href="#/room/${r.id}">Masuk</a>` : '<button class="btn" disabled>Bukan ruangmu</button>'}</div></article>`;
+    return `<article class="workspace-tile ${i === 0 ? 'workspace-tile-featured' : ''}"><div class="workspace-tile-top"><span class="workspace-index">0${i + 1}</span><span class="tag ${av ? 'ok' : 'warn'}">${av ? 'Available' : 'Tidak available'}</span></div><div class="workspace-tile-main"><div class="workspace-symbol">${MV.ico(r.id)}</div><h2>${esc(r.name)}</h2><p class="sm mu">${r.desc}</p></div><div class="workspace-tile-foot"><span class="sm mu">${st.length} staff aktif</span>${ok ? `<a class="workspace-enter" href="#/room/${r.id}" aria-label="Masuk ke ${esc(r.name)}">Buka workspace ${MV.ico('chev')}</a>` : '<span class="workspace-locked">Akses terbatas</span>'}</div></article>`;
   }).join('')}</div></div>`;
 
   V.rules = () => `<div class="stack"><h1>Aturan dan poin</h1><p>Setiap staff mulai dari 100 poin. Poin hanya berkurang. Kalau poin mencapai 0, staff keluar dari Mineverse. Owner tidak kena poin.</p><p class="sm mu">Isi aturan di demo ini ringkasan contoh. Aturan asli ada di versi internal.</p>
