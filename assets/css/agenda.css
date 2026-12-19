@@ -5,34 +5,41 @@ html[data-theme=dark]{--r0:#f87171;--r1:#fb923c;--r2:#facc15;--r3:#4ade80;--bd:#
 /* header kartu */
 .calendar-heading{display:flex;align-items:center;gap:.6rem}
 .calendar-heading h2{margin:0}
-.calendar-heading-line{flex:1;height:1px;background:var(--line)}
 
-/* gantt */
-.gt-scroll{overflow-x:auto;overscroll-behavior-x:contain}
-.gt-in{min-width:640px;position:relative;--lw:calc(210px + .75rem)}
-.gt-row{display:grid;grid-template-columns:210px minmax(0,1fr);gap:.75rem;align-items:center;border-top:1px solid var(--line)}
+/* gantt: lebar tiap hari tetap, geser kiri-kanan di dalam kartu */
+.gt-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:.5rem}
+.gt-in{--dw:44px;width:calc(var(--n) * var(--dw));min-width:100%;position:relative}
+.gt-row{border-top:1px solid var(--line)}
 .gt-head{border-top:0}
-.gt-lab{position:sticky;left:0;background:var(--card);z-index:2;padding:.55rem 0;min-width:0;display:grid;gap:1px}
-.gt-lab strong{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gt-lab small{font-size:.74rem;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gt-days{display:grid;grid-template-columns:repeat(var(--n),1fr);font-size:.66rem;color:var(--mu);text-align:center}
+.gt-days{display:grid;grid-template-columns:repeat(var(--n),1fr);font-size:.75rem;color:var(--mu);text-align:center;padding-bottom:.35rem}
 .gt-days .now{color:var(--tx);font-weight:700}
 .gt-body{position:relative}
-.gt-body::before{content:"";position:absolute;left:var(--lw);right:0;top:0;bottom:0;
-  background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 1px),var(--line) calc(100%/7 - 1px) calc(100%/7));opacity:.45;pointer-events:none}
-.gt-track{position:relative;height:34px}
-.gt-bar{position:absolute;top:9px;height:16px;border-radius:999px;background:var(--c)}
+.gt-body::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--dw) - 1px),var(--line) calc(var(--dw) - 1px) var(--dw));opacity:.5;pointer-events:none}
+.gt-track{position:relative;height:40px}
+.gt-bar{position:absolute;top:11px;height:18px;min-width:8px;padding:0;border:0;border-radius:999px;background:var(--c);cursor:pointer;transition:box-shadow .15s}
 .gt-bar.po{opacity:.42}
-.gt-now{position:absolute;top:0;bottom:0;width:2px;left:calc(var(--lw) + (100% - var(--lw)) * var(--f));background:var(--r0);z-index:1;pointer-events:none}
-.gt-now{margin-left:0;transform:translateX(0)}
-.gt-leg{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;font-size:.78rem;color:var(--mu);padding-top:.8rem;border-top:1px solid var(--line);margin-top:.2rem}
+.gt-bar:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent)}
+.gt-bar.sel{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)}
+.gt-now{position:absolute;top:0;bottom:0;width:2px;left:calc(var(--f) * 100%);background:var(--r0);z-index:1;pointer-events:none}
+.gt-info{display:grid;gap:2px;align-content:center;min-height:56px;padding:.65rem .95rem;margin-bottom:.8rem;border-radius:12px;background:var(--soft)}
+.gt-info strong{font-size:.95rem}
+.gt-leg{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;font-size:.78rem;color:var(--mu);padding-top:.5rem}
 .gt-leg span{display:inline-flex;align-items:center;gap:.4rem}
 .gt-leg i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .gt-leg .lg-pr{background:var(--tx);border-radius:3px;width:16px;height:8px}
 .gt-leg .lg-po{background:var(--tx);opacity:.4;border-radius:3px;width:16px;height:8px}
 
+/* header kartu: judul, tombol pindah di sampingnya, navigasi bulan di kanan */
+.calendar-heading{flex-wrap:wrap}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--soft)}
+.seg button{border:0;background:none;color:var(--mu);font:inherit;font-size:.82rem;font-weight:600;padding:0 .9rem;min-height:32px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--tx);color:var(--bg)}
+.ty-note{margin:0 0 .6rem}
+.ac.cf .dn{box-shadow:0 0 0 2px var(--r0)}
+.ty-warn{color:var(--r0)!important}
+
 /* agenda */
-.agwrap{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:1.5rem;align-items:start}
+.agwrap{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:1.5rem;align-items:stretch}
 .agrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 0}
 .agrid .h{font-size:.74rem;padding:.25rem 0;text-align:center;color:var(--mu)}
 .ac{position:relative;height:46px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer;display:grid;grid-template-rows:30px 8px;justify-items:center;align-content:start;padding-top:3px;transition:background-color .15s}
@@ -44,10 +51,8 @@ html[data-theme=dark]{--r0:#f87171;--r1:#fb923c;--r2:#facc15;--r3:#4ade80;--bd:#
 .ac.today[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)}
 .ac .dots{display:flex;gap:3px;height:6px;align-items:center}
 .ac .dots i{width:6px;height:6px;border-radius:50%}
-.layers{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}
-.lg{display:inline-flex;align-items:center;gap:.4rem;height:30px;padding:0 .75rem 0 .6rem;border-radius:999px;background:var(--soft);font-size:.78rem}
 .lg i{width:9px;height:9px;border-radius:50%}
-.agside{display:grid;gap:.5rem;min-width:0}
+.agside{display:grid;gap:.5rem;min-width:0;align-content:start;height:0;min-height:100%;overflow-y:auto;padding-right:.4rem}
 .agside h3{margin:.2rem 0 .3rem;font-size:1rem}
 .ag-sel{display:grid;gap:.5rem;padding-bottom:1rem;margin-bottom:.5rem;border-bottom:1px solid var(--line)}
 .ag-it{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem .75rem;border-radius:14px;background:var(--soft)}
@@ -63,8 +68,7 @@ html[data-theme=dark]{--r0:#f87171;--r1:#fb923c;--r2:#facc15;--r3:#4ade80;--bd:#
 .ag-it.past{opacity:.6}
 @media (max-width:900px){
   .agwrap{grid-template-columns:1fr}
-  .gt-in{--lw:calc(120px + .75rem)}
-  .gt-row{grid-template-columns:120px minmax(0,1fr)}
+  .agside{height:auto;min-height:0;max-height:420px}
 }
 
 /* cegah halaman melebar di HP: baris Bulletin menggulir di dalam kontainernya */
@@ -74,3 +78,13 @@ html[data-theme=dark]{--r0:#f87171;--r1:#fb923c;--r2:#facc15;--r3:#4ade80;--bd:#
 .ss,.ss-l{grid-template-columns:minmax(0,1fr)}
 @media (min-width:1001px){.ss{grid-template-columns:minmax(0,1fr) 340px}}
 #sec-schedule,#sec-agenda .card{grid-template-columns:minmax(0,1fr)}
+
+/* scrollbar buatan sendiri: tipis, bulat, tanpa panah */
+:root{--sb:#cfcfcf;--sbh:#9a9a9a}
+html[data-theme=dark]{--sb:#3d3d3d;--sbh:#6a6a6a}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb);border:3px solid transparent;background-clip:content-box;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:var(--sbh);background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}}
