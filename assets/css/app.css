@@ -388,3 +388,44 @@ dialog form{padding:1.5rem}
   #drawer .side-search{display:flex}
   #drawer .brand{padding-bottom:.35rem}
 }
+
+
+/* ===== Compact sidebar: stack the brand mark and collapse control ===== */
+#app.col .side .brand{
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:.4rem;
+  padding:.1rem 0 .35rem;
+}
+#app.col .side .brand>i{
+  width:30px;
+  height:30px;
+  margin:0;
+  flex:none;
+}
+#app.col .side .brand .lbl{display:none}
+#app.col .side .brand .side-collapse{
+  position:static;
+  width:30px;
+  height:30px;
+  opacity:1;
+  margin:0;
+  background:#f7f7f7;
+  border-radius:9px;
+}
+#app.col .side .brand .side-collapse:hover{background:#ededed}
+#app.col .side .brand .side-collapse .ico{width:16px;height:16px}
+
+/* Keep the page location trail on one horizontal line in the main content. */
+.page-crumb{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start;
+  flex-wrap:nowrap;
+  width:100%;
+  gap:.65rem;
+  white-space:nowrap;
+}
+.page-crumb>span,.page-crumb>i,.page-crumb>strong{display:inline-flex;align-items:center;flex:none}
