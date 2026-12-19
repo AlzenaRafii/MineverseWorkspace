@@ -237,43 +237,20 @@ html[data-theme=dark] select:not([multiple]){
 #subform .btn.pri:hover{background:var(--red-hot);border-color:var(--red-hot)}
 
 
-/* ===== Calendar refinement ===== */
-#sec-schedule .calendar-heading{
-  display:flex;
-  align-items:center;
-  gap:.9rem;
-  min-width:0;
-  padding:0 0 .9rem;
-  margin:0 0 .15rem;
-  border-bottom:1px solid var(--line);
-}
-#sec-schedule .calendar-heading h2{
-  flex:none;
-  margin:0;
-  font-size:1.5rem;
-  line-height:1.25;
-  font-weight:700;
-}
-#sec-schedule .calendar-heading-line{
-  height:1px;
-  flex:1;
-  min-width:1rem;
-  background:var(--line);
-}
-#sec-schedule .calendar-heading .btn{flex:none}
-@media(max-width:760px){
-  #sec-schedule .calendar-heading{gap:.65rem}
-  #sec-schedule .calendar-heading h2{font-size:1.4rem}
-}/* Calendar follow-up: warm production band, full-size event circles, aligned filters. *//* Calendar markers sit directly behind the date number, matching the today circle. *//* If more than one event type shares a date, show one clear filled marker. *//* Final calendar marker alignment: center the event disc on the date numeral. */
+/* ===== Header kartu jadwal/kalender: tanpa garis, ukuran judul sama dengan Bulletin dan Pengajuan ===== */
+.calendar-heading{display:flex;align-items:center;gap:.9rem;min-width:0}
+.calendar-heading h2{flex:none;margin:0;font-size:1.22rem;line-height:1.25}
+.calendar-heading .btn{flex:none}
+/* Calendar follow-up: warm production band, full-size event circles, aligned filters. *//* Calendar markers sit directly behind the date number, matching the today circle. *//* If more than one event type shares a date, show one clear filled marker. *//* Final calendar marker alignment: center the event disc on the date numeral. */
 
 
 /* Calendar action button */
-#sec-schedule .calendar-add-btn{
+.calendar-add-btn{
   background:var(--red)!important;
   border-color:var(--red)!important;
   color:#fff!important;
 }
-#sec-schedule .calendar-add-btn:hover{
+.calendar-add-btn:hover{
   background:var(--red-hot)!important;
   border-color:var(--red-hot)!important;
   color:#fff!important;
