@@ -116,7 +116,7 @@
     return items.map((i) => {
       if (!i.kids) return L(i);
       const open = MV.ui.open[i.k] !== false;
-      return `<div class="g"><div class="gh">${L(i)}<button class="chev" data-act="grp" data-k="${i.k}" aria-expanded="${open}" aria-label="Buka atau tutup ${esc(i.t)}">${MV.ico('chev')}</button></div><div class="kids" ${open ? '' : 'hidden'}>${i.kids.map(L).join('')}</div></div>`;
+      return `<div class="g"><div class="gh">${L(i)}<button class="chev" data-act="grp" data-k="${i.k}" aria-expanded="${open}" aria-label="Buka atau tutup ${esc(i.t)}">${MV.ico('chev')}</button></div><div class="kids" ${open ? '' : 'hidden'}><div class="kin">${i.kids.map(L).join('')}</div></div></div>`;
     }).join('');
   }
   MV.navItems = () => {
@@ -135,7 +135,7 @@
     it.push({ t: 'Account', href: '#/account', ico: 'user', on: r.p === 'account' });
     return it;
   };
-  MV.acts.grp = (el) => { MV.ui.open[el.dataset.k] = el.getAttribute('aria-expanded') !== 'true'; saveUi(); MV.render(); };
+  MV.acts.grp = (el) => { const o = el.getAttribute('aria-expanded') !== 'true'; MV.ui.open[el.dataset.k] = o; saveUi(); document.querySelectorAll('.chev[data-k="' + el.dataset.k + '"]').forEach((c) => { c.setAttribute('aria-expanded', o); c.closest('.g').querySelector('.kids').hidden = !o; }); };
   MV.acts.collapse = () => { MV.ui.col = !MV.ui.col; saveUi(); MV.render(); };
   MV.unread = () => {
     const m = MV.me(); let n = [];
