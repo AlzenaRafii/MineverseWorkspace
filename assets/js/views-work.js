@@ -14,7 +14,7 @@
     MV.viewId = st.id;
     const body = { creative: creativeRoom, producer: creativeRoom, narrator: taskRoom, editor: taskRoom, management: mgmtRoom, hr: hrRoom }[st.room](st.room);
     const edit = MV.isOwner() ? '<span class="tag warn">Owner: perubahan dicatat sebagai "diedit oleh Owner"</span>' : '';
-    return `<div class="stack"><div class="row"><h1>${r.name}</h1>${MV.isOwner() ? `<span class="tag">${esc(st.nick)}</span>` : ''}<span class="sp"></span>${edit}</div>${body}</div>`;
+    return MV.roomPage(st, r, body, edit);
   };
 
   /* Creative dan Producer */
