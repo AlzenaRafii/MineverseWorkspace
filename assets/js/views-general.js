@@ -50,7 +50,8 @@
       if (layersOn.deadline && (S.contents.some((c) => c.publishPlan === ds) || S.tasks.some((x) => x.deadline === ds && x.status !== 'ditolak'))) dl = 1;
       if (layersOn.rapat && S.events.some((e) => e.date === ds)) ra = 1;
       const inM = new Date(ds + 'T12:00:00').getMonth() === calM.m;
-      return `<button type="button" class="c ${inM ? '' : 'out'} ${ds === today ? 'today' : ''}" data-act="day" data-d="${ds}" aria-pressed="${ds === selD}" aria-label="${MV.fd(ds)}">${spans}<span class="dn">${+ds.slice(8)}</span><span class="dots">${pr ? '<i class="d-pr" aria-label="Produksi"></i>' : ''}${dl ? '<i class="d-dl" aria-label="Deadline"></i>' : ''}${ra ? '<i class="d-ra" aria-label="Rapat"></i>' : ''}</span></button>`;
+      const marker = dl && ra ? '<i class="d-dl-ra" aria-label="Deadline dan Rapat"></i>' : dl ? '<i class="d-dl" aria-label="Deadline"></i>' : ra ? '<i class="d-ra" aria-label="Rapat"></i>' : '';
+      return `<button type="button" class="c ${inM ? '' : 'out'} ${ds === today ? 'today' : ''}" data-act="day" data-d="${ds}" aria-pressed="${ds === selD}" aria-label="${MV.fd(ds)}">${spans}<span class="dn">${+ds.slice(8)}</span><span class="dots">${marker}</span></button>`;
     }).join('');
     const opts = []; for (let i = -5; i <= 2; i++) { const d = new Date(t.getFullYear(), t.getMonth() + i, 1); opts.push([`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, `${MV.BLN[d.getMonth()]} ${d.getFullYear()}`]); }
     const det = selD ? (() => { const it = dayItems(selD); return `<div class="det"><h3>${MV.fd(selD)}</h3>${it.length ? it.map((x) => `<div class="di"><span class="ev ${x.k}">${x.k[0].toUpperCase() + x.k.slice(1)}</span><div><strong>${esc(x.t)}</strong><div class="sm mu">${esc(x.d)}</div></div></div>`).join('') : '<p class="mu sm">Tidak ada kegiatan di tanggal ini.</p>'}</div>`; })() : '<p class="mu sm det">Klik tanggal di kalender untuk melihat kegiatan dan deskripsinya.</p>';
