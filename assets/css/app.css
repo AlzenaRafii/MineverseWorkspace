@@ -503,3 +503,23 @@ dialog form{padding:1.5rem}
 .mini .span{background:#fcecec!important}
 .mini .span.inn{background:#f4babd!important}
 .mini .c.today .dn{box-shadow:none}
+/* bulletin: wadah merah pudar, kartu putih, yang disematkan merah */
+.bul{background:#fdeaea;border-radius:28px;padding:1.6rem;display:grid;gap:1.3rem}
+.bul-head{display:flex;align-items:center;gap:1rem}
+.bul-head h2{margin:0}
+.bul-row{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:.4rem;scrollbar-width:thin}
+.bc{flex:0 0 min(290px,80%);scroll-snap-align:start;background:#fff;color:var(--tx);border-radius:20px;padding:1.2rem;display:flex;flex-direction:column;gap:.55rem;min-height:250px}
+.bc h3{font-size:1.15rem;line-height:1.25}
+.bc p{flex:0;color:#444}
+.bc a{color:inherit}
+.bc-n{font-size:.78rem;font-weight:600;color:var(--red)}
+.bc-pin{font-size:.74rem;padding:.12rem .6rem;border-radius:999px;background:#fdeaea;color:var(--red-hot)}
+.bc-foot{margin-top:auto;padding-top:.8rem;display:flex;align-items:center;gap:.4rem;color:var(--mu)}
+.bc-foot .btn{padding:.25rem .7rem;white-space:nowrap}
+.bc.on{background:var(--red);color:#fff}
+.bc.on p,.bc.on .bc-foot{color:rgba(255,255,255,.88)}
+.bc.on .bc-n{color:#fff}
+.bc.on .bc-pin{background:rgba(255,255,255,.22);color:#fff}
+.bc.on .btn{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
+.bc.on .btn:hover{background:rgba(255,255,255,.3)}
+@media (max-width:560px){.bul{padding:1.1rem;border-radius:22px}.bc{flex-basis:84%}}
