@@ -690,3 +690,10 @@ html[data-theme=dark] #sec-schedule .mini .dots i{border-color:var(--card)}
 /* Match calendar filter label text to each category indicator. */
 #sec-schedule .layers .layer-tayang{color:#269653!important;}
 #sec-schedule .layers .layer-produksi{color:#d88912!important;}
+
+
+/* Calendar side detail badges: match each category's calendar color. */
+#sec-schedule .detbox .ev.tayang{background:#e4f3e9!important;color:#197a3f!important;box-shadow:inset 0 0 0 1px #b8dfc5!important;}
+#sec-schedule .detbox .ev.produksi{background:#fff0d5!important;color:#a96300!important;box-shadow:inset 0 0 0 1px #f2d39a!important;}
+html[data-theme=dark] #sec-schedule .detbox .ev.tayang{background:#173b28!important;color:#8fe0aa!important;box-shadow:inset 0 0 0 1px #285d3d!important;}
+html[data-theme=dark] #sec-schedule .detbox .ev.produksi{background:#493315!important;color:#ffd18a!important;box-shadow:inset 0 0 0 1px #765323!important;}
