@@ -50,7 +50,7 @@
       if (layersOn.deadline && (S.contents.some((c) => c.publishPlan === ds) || S.tasks.some((x) => x.deadline === ds && x.status !== 'ditolak'))) dl = 1;
       if (layersOn.rapat && S.events.some((e) => e.date === ds)) ra = 1;
       const inM = new Date(ds + 'T12:00:00').getMonth() === calM.m;
-      const marker = dl && ra ? '<i class="d-dl-ra" aria-label="Deadline dan Rapat"></i>' : dl ? '<i class="d-dl" aria-label="Deadline"></i>' : ra ? '<i class="d-ra" aria-label="Rapat"></i>' : '';
+      const marker = `${pr ? '<i class="d-pr" aria-label="Produksi"></i>' : ''}${dl ? '<i class="d-dl" aria-label="Deadline"></i>' : ''}${ra ? '<i class="d-ra" aria-label="Rapat"></i>' : ''}`;
       return `<button type="button" class="c ${inM ? '' : 'out'} ${ds === today ? 'today' : ''}" data-act="day" data-d="${ds}" aria-pressed="${ds === selD}" aria-label="${MV.fd(ds)}">${spans}<span class="dn">${+ds.slice(8)}</span><span class="dots">${marker}</span></button>`;
     }).join('');
     const opts = []; for (let i = -5; i <= 2; i++) { const d = new Date(t.getFullYear(), t.getMonth() + i, 1); opts.push([`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, `${MV.BLN[d.getMonth()]} ${d.getFullYear()}`]); }
