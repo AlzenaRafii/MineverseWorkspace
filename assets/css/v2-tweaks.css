@@ -245,3 +245,126 @@ html[data-theme=dark] select:not([multiple]){
   color:#fff;
 }
 #subform .btn.pri:hover{background:var(--red-hot);border-color:var(--red-hot)}
+
+
+/* ===== Calendar refinement ===== */
+#sec-schedule .calendar-heading{
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  min-width:0;
+  padding:0 0 .9rem;
+  margin:0 0 .15rem;
+  border-bottom:1px solid var(--line);
+}
+#sec-schedule .calendar-heading h2{
+  flex:none;
+  margin:0;
+  font-size:1.5rem;
+  line-height:1.25;
+  font-weight:700;
+}
+#sec-schedule .calendar-heading-line{
+  height:1px;
+  flex:1;
+  min-width:1rem;
+  background:var(--line);
+}
+#sec-schedule .calendar-heading .btn{flex:none}
+#sec-schedule .layers{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.55rem;
+  padding-top:.2rem;
+}
+#sec-schedule .layers label{
+  display:inline-flex;
+  align-items:center;
+  gap:.48rem;
+  min-height:36px;
+  padding:.35rem .7rem;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--card);
+  color:var(--tx);
+  font-size:.8rem;
+  font-weight:600;
+  cursor:pointer;
+}
+#sec-schedule .layers input{
+  appearance:none;
+  width:16px;
+  height:16px;
+  flex:none;
+  margin:0;
+  border:1.5px solid #a6a6a6;
+  border-radius:5px;
+  background:transparent;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+}
+#sec-schedule .layers input:checked{
+  border-color:var(--red);
+  background:var(--red);
+}
+#sec-schedule .layers input:checked::after{
+  content:"";
+  width:7px;
+  height:4px;
+  border-left:2px solid #fff;
+  border-bottom:2px solid #fff;
+  transform:rotate(-45deg) translateY(-1px);
+}
+#sec-schedule .layers input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#sec-schedule .layers label:has([data-l="produksi"]){ }
+#sec-schedule .sw{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  flex:none;
+  box-shadow:none;
+}
+#sec-schedule .sw-produksi{background:#f59e0b}
+#sec-schedule .sw-deadline{background:#e53935}
+#sec-schedule .sw-rapat{background:#eab308}
+#sec-schedule .mini .dots{
+  bottom:2px;
+  gap:3px;
+  min-height:9px;
+  align-items:center;
+}
+#sec-schedule .mini .dots i{
+  display:block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  flex:none;
+  box-shadow:none;
+}
+#sec-schedule .mini .d-pr{background:#f59e0b}
+#sec-schedule .mini .d-dl{background:#e53935}
+#sec-schedule .mini .d-ra{background:#eab308}
+#sec-schedule .mini .c.today .dn{
+  background:#202020;
+  color:#fff;
+}
+#sec-schedule .mini .c.today:hover .dn{background:#000}
+#sec-schedule .mini .c.today[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--card),0 0 0 4px #202020;
+}
+html[data-theme=dark] #sec-schedule .layers label{
+  background:var(--card);
+  border-color:var(--line);
+  color:var(--tx);
+}
+html[data-theme=dark] #sec-schedule .layers input{border-color:#777}
+html[data-theme=dark] #sec-schedule .layers input:checked{
+  background:var(--red-hot);
+  border-color:var(--red-hot);
+}
+html[data-theme=dark] #sec-schedule .mini .c.today .dn{background:#202020;color:#fff}
+@media(max-width:760px){
+  #sec-schedule .calendar-heading{gap:.65rem}
+  #sec-schedule .calendar-heading h2{font-size:1.4rem}
+}
