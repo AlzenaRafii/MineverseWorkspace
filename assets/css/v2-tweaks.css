@@ -368,3 +368,68 @@ html[data-theme=dark] #sec-schedule .mini .c.today .dn{background:#202020;color:
   #sec-schedule .calendar-heading{gap:.65rem}
   #sec-schedule .calendar-heading h2{font-size:1.4rem}
 }
+
+
+/* Calendar follow-up: warm production band, full-size event circles, aligned filters. */
+#sec-schedule .mini .span{background:rgb(245 158 11 / 22%)!important}
+#sec-schedule .mini .span.inn{background:rgb(245 158 11 / 42%)!important}
+#sec-schedule .mini .c{
+  min-height:62px!important;
+  aspect-ratio:auto;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:3px 0 0;
+  overflow:visible;
+}
+#sec-schedule .mini .dn{
+  position:relative;
+  z-index:4;
+  flex:none;
+}
+#sec-schedule .mini .dots{
+  position:relative;
+  inset:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  min-height:26px;
+  margin-top:1px;
+  z-index:4;
+}
+#sec-schedule .mini .dots i{
+  width:24px;
+  height:24px;
+  margin-left:-5px;
+  border:2px solid var(--card);
+  border-radius:50%;
+  flex:none;
+}
+#sec-schedule .mini .dots i:first-child{margin-left:0}
+#sec-schedule .mini .d-pr{background:#f59e0b}
+#sec-schedule .mini .d-dl{background:#e53935}
+#sec-schedule .mini .d-ra{background:#eab308}
+#sec-schedule .layers{
+  align-items:center;
+}
+#sec-schedule .layers label{
+  box-sizing:border-box;
+  align-items:center;
+  justify-content:flex-start;
+  line-height:1;
+  min-height:36px;
+}
+#sec-schedule .layers input{
+  display:block;
+  flex:0 0 16px;
+  align-self:center;
+  vertical-align:middle;
+}
+html[data-theme=dark] #sec-schedule .mini .dots i{border-color:var(--card)}
+@media(max-width:760px){
+  #sec-schedule .mini .c{min-height:58px!important}
+  #sec-schedule .mini .dots i{width:21px;height:21px;margin-left:-6px}
+}
