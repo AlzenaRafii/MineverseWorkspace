@@ -568,3 +568,16 @@ html[data-theme=dark] #sec-schedule .mini .dots i{border-color:var(--card)}
   #sec-schedule .mini .dots,
   #sec-schedule .mini .dots i{width:28px!important;height:28px!important}
 }
+
+
+/* Calendar action button */
+#sec-schedule .calendar-add-btn{
+  background:var(--red)!important;
+  border-color:var(--red)!important;
+  color:#fff!important;
+}
+#sec-schedule .calendar-add-btn:hover{
+  background:var(--red-hot)!important;
+  border-color:var(--red-hot)!important;
+  color:#fff!important;
+}
