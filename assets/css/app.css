@@ -23,7 +23,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tx);width:16px;height:
 /* shell */
 #app{display:grid;grid-template-columns:var(--side) 1fr;min-height:100dvh;transition:grid-template-columns .2s ease}
 .side{background:#fff;border-right:1px solid var(--line);padding:.75rem .6rem;display:flex;flex-direction:column;overflow:auto}
-.side.desk{position:sticky;top:0;height:100dvh}
+.side.desk{position:sticky;top:0;height:100dvh;scrollbar-width:none;-ms-overflow-style:none}
+.side.desk::-webkit-scrollbar{display:none;width:0;height:0}
 .brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.9rem;padding:.35rem .55rem 1rem;white-space:nowrap}
 .brand i{width:24px;height:24px;background:var(--red);display:block;border-radius:7px;flex:none}
 .nav{display:grid;gap:2px;align-content:start;flex:1}
