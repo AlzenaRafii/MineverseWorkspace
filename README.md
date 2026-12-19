@@ -16,4 +16,6 @@ Demo tampilan dan alur Workspace Mineverse. Murni statis (HTML, CSS, JS), tanpa 
 - Login, database, dan password belum ada. Itu dikerjakan di versi hosting berbayar.
 
 ## Struktur
+Dokumen konsep: [docs/rancangan-workspace.md](docs/rancangan-workspace.md).
+
 `index.html`, `assets/css/app.css`, `assets/js/` (`data.js` data contoh, `core.js` inti, `views-*.js` halaman).
