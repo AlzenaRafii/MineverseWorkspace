@@ -1,0 +1,785 @@
+/* ===== Tweaks v2 (dimuat setelah app.css) =====
+   1. kartu tanpa animasi hover
+   2. tombol putih (Kirim pengajuan di Home)
+   3. tombol Bulletin kontras: kartu merah = tombol putih, kartu putih = tombol merah
+   4. Propose: judul, setup cepat, saklar tanggal
+   5. notifikasi yang bisa diklik
+   6. mode gelap dan terang
+*/
+:root{--ink-3:#efefef}
+
+/* 1. kartu tanpa animasi hover */
+.bc,.workspace-tile,.pi{transition:none}
+.bc:hover{transform:none;box-shadow:none}
+.workspace-tile:hover{transform:none;box-shadow:0 2px 12px rgb(0 0 0/.035)}
+
+/* 2. tombol putih */
+.btn.wht{background:var(--card);color:var(--tx);box-shadow:inset 0 0 0 1px #e0e0e0}
+.btn.wht:hover{background:#f7f7f7}
+
+/* 3. tombol di kartu Bulletin */
+.bc .btn{background:var(--red);color:#fff}
+.bc .btn:hover{background:var(--red-hot)}
+.bc.on .btn{background:#fff;color:#c81d22}
+.bc.on .btn:hover{background:#f6f6f6}
+.bc.on .bc-pin{background:#fff;color:#c81d22}
+
+/* 4. Propose */
+.qs-t{font-size:.85rem;color:var(--mu);font-weight:550}
+.tgl{position:relative;display:flex;align-items:center;gap:.7rem;cursor:pointer;min-height:44px;width:fit-content;font-size:.9rem;font-weight:550}
+.tgl input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.tgl .trk{width:42px;height:24px;border-radius:999px;background:#cfcfcf;position:relative;flex:none;transition:background-color .15s}
+.tgl .trk::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.25);transition:transform .15s}
+.tgl input:checked+.trk{background:var(--red)}
+.tgl input:checked+.trk::after{transform:translateX(18px)}
+.tgl input:focus-visible+.trk{outline:2px solid var(--tx);outline-offset:2px}
+
+/* 5. notifikasi */
+#bell{min-width:320px;max-width:min(360px,calc(100vw - 1rem));padding:.5rem}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.55rem .7rem .6rem}
+.notif-head strong{font-size:.95rem}
+.notif-count{font-size:.72rem;font-weight:650;background:var(--red);color:#fff;border-radius:999px;padding:.12rem .6rem}
+.notif-list{display:grid;gap:2px;max-height:min(60vh,420px);overflow:auto}
+a.notif{display:flex;align-items:center;gap:.75rem;padding:.65rem .7rem;min-height:56px;border-radius:12px;text-decoration:none;color:var(--tx)}
+a.notif:hover,a.notif:focus-visible{background:var(--soft)}
+.notif-ico{width:36px;height:36px;border-radius:50%;background:var(--red-soft);color:var(--red-hot);display:grid;place-items:center;flex:none}
+.notif-ico .ico{width:17px;height:17px}
+.notif-txt{display:grid;gap:1px;min-width:0;flex:1}
+.notif-txt strong{font-size:.86rem;font-weight:650;line-height:1.3}
+.notif-txt small{font-size:.78rem;color:var(--mu);line-height:1.35}
+.notif-go{color:var(--mu);display:grid;place-items:center;flex:none}
+.notif-go .ico{width:15px;height:15px;transform:rotate(-90deg)}
+.notif-empty{padding:1.4rem .7rem;text-align:center;color:var(--mu);font-size:.86rem}
+
+/* 6. mode gelap */
+html[data-theme=dark]{color-scheme:dark;--bg:#111112;--card:#1b1b1d;--soft:#272729;--line:#2e2e31;--tx:#f2f2f2;--mu:#a3a3a8;--red-soft:#3a1618;--red-hot:#ff6064;--ink-3:#2a2a2d}
+html[data-theme=dark] ::placeholder{color:#7d7d82}
+html[data-theme=dark] .side{background:var(--card);border-right-color:var(--line)}
+html[data-theme=dark] .brand .lbl strong{color:var(--tx)}
+html[data-theme=dark] .brand .lbl small{color:var(--mu)}
+html[data-theme=dark] .nav a{color:#b4b4b9}
+html[data-theme=dark] .nav .gh>a{color:#e6e6e6}
+html[data-theme=dark] .nav a .ico{color:#8d8d92}
+html[data-theme=dark] .nav a:hover{background:var(--soft);color:var(--tx)}
+html[data-theme=dark] .nav a[aria-current=page]{background:var(--red-soft);color:var(--red-hot)}
+html[data-theme=dark] .nav a[aria-current=page] .ico{color:var(--red-hot)}
+html[data-theme=dark] .kin{border-left-color:#3a3a3e}
+html[data-theme=dark] .chev:hover,html[data-theme=dark] .side-collapse:hover{background:var(--soft);color:var(--tx)}
+html[data-theme=dark] .side-profile,html[data-theme=dark] .colbtn{border-top-color:var(--line)}
+html[data-theme=dark] .side-avatar{background:var(--soft);color:var(--tx)}
+html[data-theme=dark] #app.col .side .brand .side-collapse{background:var(--soft)}
+html[data-theme=dark] .btn{background:var(--soft);color:var(--tx)}
+html[data-theme=dark] .btn:hover{background:#323236}
+html[data-theme=dark] .btn.pri{background:var(--red);color:#fff}
+html[data-theme=dark] .btn.pri:hover{background:#c81d22}
+html[data-theme=dark] .btn.bad{background:#f2f2f2;color:#111}
+html[data-theme=dark] .btn.bad:hover{background:#d9d9d9}
+html[data-theme=dark] .card .btn.pri,html[data-theme=dark] .tbl .btn.pri{background:#f2f2f2;border-color:#f2f2f2;color:#111}
+html[data-theme=dark] .card .btn.pri:hover,html[data-theme=dark] .tbl .btn.pri:hover{background:#d9d9d9}
+html[data-theme=dark] .btn.wht{background:var(--card);color:var(--tx);box-shadow:inset 0 0 0 1px #3a3a3e}
+html[data-theme=dark] .btn.wht:hover{background:#232326}
+html[data-theme=dark] .bc .btn{background:var(--red);color:#fff}
+html[data-theme=dark] .bc .btn:hover{background:#c81d22}
+html[data-theme=dark] .bc.on .btn{background:#fff;color:#c81d22}
+html[data-theme=dark] .bc.on .btn:hover{background:#f6f6f6}
+html[data-theme=dark] .bul .btn.add{background:var(--card);border-color:var(--card);color:var(--tx)}
+html[data-theme=dark] .in,html[data-theme=dark] select.in,html[data-theme=dark] textarea.in{background:var(--card);border-color:var(--line);color:var(--tx)}
+html[data-theme=dark] label.f{color:#b4b4b9}
+html[data-theme=dark] .search{background:transparent!important;color:var(--tx)}
+html[data-theme=dark] .search-wrap{background:var(--card);border-color:var(--line);color:var(--mu);box-shadow:none}
+html[data-theme=dark] .search-wrap kbd{background:var(--soft);border-color:var(--line);color:var(--mu)}
+html[data-theme=dark] .card,html[data-theme=dark] .tbl,html[data-theme=dark] .empty,html[data-theme=dark] .workspace-tile{background:var(--card);box-shadow:none}
+html[data-theme=dark] .col-card .foot{border-top-color:var(--line)}
+html[data-theme=dark] .tag,html[data-theme=dark] .tag.ok,html[data-theme=dark] .tag.warn{background:var(--soft);color:#b4b4b9}
+html[data-theme=dark] .tag.red{background:var(--red-soft);color:var(--red-hot)}
+html[data-theme=dark] .tabs{background:var(--soft)}
+html[data-theme=dark] .tabs button[aria-selected=true]{background:var(--tx);color:#111}
+html[data-theme=dark] th{color:var(--mu)}
+html[data-theme=dark] td{border-bottom-color:var(--line)}
+html[data-theme=dark] .bar{background:var(--soft)}
+html[data-theme=dark] .pin{box-shadow:inset 0 0 0 1px #3a3a3e}
+html[data-theme=dark] .room .pic{background:var(--soft)}
+html[data-theme=dark] .cal .c{background:var(--soft)}
+html[data-theme=dark] .mini .c:hover .dn{background:var(--soft)}
+html[data-theme=dark] .mini .c.today:hover .dn{background:var(--red-hot)}
+html[data-theme=dark] .mini .c.today[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)}
+html[data-theme=dark] .mini .span{background:#351a1c!important}
+html[data-theme=dark] .mini .span.inn{background:#6a2a2e!important}
+html[data-theme=dark] .ev.deadline{background:#f2f2f2;color:#111}
+html[data-theme=dark] .ev.hiatus{background:#2e2e31;color:#c8c8cc}
+html[data-theme=dark] .ev.rapat{background:var(--card);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+html[data-theme=dark] .d-ra,html[data-theme=dark] .sw-rapat{background:var(--card)}
+html[data-theme=dark] .layers label{background:var(--soft)}
+html[data-theme=dark] dialog{background:var(--card);color:var(--tx)}
+html[data-theme=dark] [popover]{background:var(--card);color:var(--tx);border-color:var(--line)}
+html[data-theme=dark] .pop-menu button,html[data-theme=dark] .pop-menu a{color:var(--tx)}
+html[data-theme=dark] .pop-menu button:hover,html[data-theme=dark] .pop-menu a:hover{background:var(--soft)}
+html[data-theme=dark] #toast{background:#3a3a3e;color:#fff}
+html[data-theme=dark] .hotbar{background:var(--card);border-color:var(--line)}
+html[data-theme=dark] .hotbar a,html[data-theme=dark] .hotbar button{color:var(--mu)}
+html[data-theme=dark] .hotbar [aria-current=page]{background:var(--tx);color:#111}
+html[data-theme=dark] .top-icon{color:#b4b4b9}
+html[data-theme=dark] .top-icon:hover,html[data-theme=dark] .top-account:hover{background:var(--soft)}
+html[data-theme=dark] .top-account{color:var(--tx)}
+html[data-theme=dark] .top-avatar{background:var(--tx);color:#111}
+html[data-theme=dark] .page-crumb,html[data-theme=dark] .page-crumb>span:first-child{color:var(--mu)}
+html[data-theme=dark] .page-crumb strong,html[data-theme=dark] .page-crumb a:hover{color:var(--tx)}
+html[data-theme=dark] .workspace-symbol{background:var(--soft);color:var(--tx)}
+html[data-theme=dark] .bul{background:#2a1416}
+html[data-theme=dark] .bc{background:var(--card)}
+html[data-theme=dark] .bc p{color:#c8c8cc}
+html[data-theme=dark] .bc.on{background:var(--red);color:#fff}
+html[data-theme=dark] .bc-pin{background:var(--red-soft);color:var(--red-hot)}
+html[data-theme=dark] .bc.on .bc-pin{background:#fff;color:#c81d22}
+html[data-theme=dark] .note{background:var(--red-soft);color:#ffb3b5}
+html[data-theme=dark] .pills span{color:#ccc}
+html[data-theme=dark] .pills label:hover span{background:#343438}
+html[data-theme=dark] .pills input:checked+span{background:var(--tx);color:#111}
+html[data-theme=dark] .tgl .trk{background:#4a4a4f}
+html[data-theme=dark] .tgl input:checked+.trk{background:var(--red)}
+html[data-theme=dark] ::picker(select){background:var(--card)}
+html[data-theme=dark] select option:hover,html[data-theme=dark] select option:focus-visible{background:var(--soft)}
+html[data-theme=dark] select option:checked{background:var(--red-soft);color:var(--red-hot)}
+
+/* ===== Proposal controls, date fields, and bulletin pin label ===== */
+/* Keep native select and date controls visually consistent with the publish-period dropdown. */
+select.in,
+select:not([multiple]),
+input[type="date"],
+input[type="date"].in{
+  min-height:42px;
+  border:1px solid var(--line,#e7e7e7);
+  border-radius:12px;
+  padding:.5rem .85rem;
+  background:var(--card,#fff);
+  color:var(--tx,#222);
+  font:inherit;
+  font-size:.88rem;
+  accent-color:var(--red,#e5252a);
+}
+select.in:focus-visible,
+select:focus-visible,
+input[type="date"]:focus-visible{
+  outline:2px solid rgb(229 37 42/.16);
+  outline-offset:2px;
+  border-color:#d6a0a1;
+}
+input[type="date"]{
+  min-width:0;
+  cursor:pointer;
+  color-scheme:light;
+}
+input[type="date"]::-webkit-calendar-picker-indicator{
+  cursor:pointer;
+  opacity:.68;
+  padding:3px;
+  border-radius:6px;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover{
+  opacity:1;
+  background:var(--soft,#f2f2f2);
+}
+/* "Disematkan" is a simple white label beside the bulletin index, not a pill/card. */
+.bc .row{align-items:center}
+.bc-pin{
+  display:inline-flex;
+  align-items:center;
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:0;
+  background:transparent!important;
+  color:#fff!important;
+  font-size:.76rem;
+  font-weight:650;
+  letter-spacing:.01em;
+}
+html[data-theme=dark] input[type="date"]{color-scheme:dark}
+html[data-theme=dark] select.in,
+html[data-theme=dark] select:not([multiple]){
+  background:var(--card);
+  border-color:var(--line);
+  color:var(--tx);
+}
+
+
+/* Proposal: title input and quick-setup dropdown share one aligned row. */
+#subform .proposal-fields{
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);
+  align-items:end;
+  gap:1rem;
+  width:100%;
+}
+#subform .proposal-fields .f{min-width:0}
+#subform .proposal-fields .proposal-title-field>.f,
+#subform .proposal-fields .proposal-quick-field{display:flex;flex-direction:column;gap:.45rem}
+#subform .proposal-fields input.in,
+#subform .proposal-fields select.in{width:100%;min-width:0;min-height:44px}
+@media(max-width:640px){
+  #subform .proposal-fields{grid-template-columns:1fr;gap:.8rem}
+}
+
+
+/* Calendar and proposal section headings match the Bulletin heading. */
+#sec-schedule > .row:first-child{
+  padding-bottom:.9rem;
+  margin-bottom:.15rem;
+  border-bottom:1px solid var(--line);
+}
+#sec-schedule > .row:first-child h2,
+#subform h2,
+#sec-propose .ss-l > .card:not(#subform) h2{
+  margin:0;
+  font-size:1.5rem;
+  line-height:1.25;
+  font-weight:700;
+}
+/* Keep the calendar divider connected visually to the detail panel divider. */
+#sec-schedule .calwrap{align-items:stretch}
+#sec-schedule .detbox{border-left:1px solid var(--line)}
+/* The proposal submit button stays red, overriding the generic dark card button. */
+#subform .btn.pri{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+}
+#subform .btn.pri:hover{background:var(--red-hot);border-color:var(--red-hot)}
+
+
+/* ===== Calendar refinement ===== */
+#sec-schedule .calendar-heading{
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  min-width:0;
+  padding:0 0 .9rem;
+  margin:0 0 .15rem;
+  border-bottom:1px solid var(--line);
+}
+#sec-schedule .calendar-heading h2{
+  flex:none;
+  margin:0;
+  font-size:1.5rem;
+  line-height:1.25;
+  font-weight:700;
+}
+#sec-schedule .calendar-heading-line{
+  height:1px;
+  flex:1;
+  min-width:1rem;
+  background:var(--line);
+}
+#sec-schedule .calendar-heading .btn{flex:none}
+#sec-schedule .layers{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.55rem;
+  padding-top:.2rem;
+}
+#sec-schedule .layers label{
+  display:inline-flex;
+  align-items:center;
+  gap:.48rem;
+  min-height:36px;
+  padding:.35rem .7rem;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--card);
+  color:var(--tx);
+  font-size:.8rem;
+  font-weight:600;
+  cursor:pointer;
+}
+#sec-schedule .layers input{
+  appearance:none;
+  width:16px;
+  height:16px;
+  flex:none;
+  margin:0;
+  border:1.5px solid #a6a6a6;
+  border-radius:5px;
+  background:transparent;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+}
+#sec-schedule .layers input:checked{
+  border-color:var(--red);
+  background:var(--red);
+}
+#sec-schedule .layers input:checked::after{
+  content:"";
+  width:7px;
+  height:4px;
+  border-left:2px solid #fff;
+  border-bottom:2px solid #fff;
+  transform:rotate(-45deg) translateY(-1px);
+}
+#sec-schedule .layers input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#sec-schedule .layers label:has([data-l="produksi"]){ }
+#sec-schedule .sw{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  flex:none;
+  box-shadow:none;
+}
+#sec-schedule .sw-produksi{background:#f59e0b}
+#sec-schedule .sw-deadline{background:#e53935}
+#sec-schedule .sw-rapat{background:#eab308}
+#sec-schedule .mini .dots{
+  bottom:2px;
+  gap:3px;
+  min-height:9px;
+  align-items:center;
+}
+#sec-schedule .mini .dots i{
+  display:block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  flex:none;
+  box-shadow:none;
+}
+#sec-schedule .mini .d-pr{background:#f59e0b}
+#sec-schedule .mini .d-dl{background:#e53935}
+#sec-schedule .mini .d-ra{background:#eab308}
+#sec-schedule .mini .c.today .dn{
+  background:#202020;
+  color:#fff;
+}
+#sec-schedule .mini .c.today:hover .dn{background:#000}
+#sec-schedule .mini .c.today[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--card),0 0 0 4px #202020;
+}
+html[data-theme=dark] #sec-schedule .layers label{
+  background:var(--card);
+  border-color:var(--line);
+  color:var(--tx);
+}
+html[data-theme=dark] #sec-schedule .layers input{border-color:#777}
+html[data-theme=dark] #sec-schedule .layers input:checked{
+  background:var(--red-hot);
+  border-color:var(--red-hot);
+}
+html[data-theme=dark] #sec-schedule .mini .c.today .dn{background:#202020;color:#fff}
+@media(max-width:760px){
+  #sec-schedule .calendar-heading{gap:.65rem}
+  #sec-schedule .calendar-heading h2{font-size:1.4rem}
+}
+
+
+/* Calendar follow-up: warm production band, full-size event circles, aligned filters. */
+#sec-schedule .mini .span{background:rgb(245 158 11 / 22%)!important}
+#sec-schedule .mini .span.inn{background:rgb(245 158 11 / 42%)!important}
+#sec-schedule .mini .c{
+  min-height:62px!important;
+  aspect-ratio:auto;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  padding:3px 0 0;
+  overflow:visible;
+}
+#sec-schedule .mini .dn{
+  position:relative;
+  z-index:4;
+  flex:none;
+}
+#sec-schedule .mini .dots{
+  position:relative;
+  inset:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  min-height:26px;
+  margin-top:1px;
+  z-index:4;
+}
+#sec-schedule .mini .dots i{
+  width:24px;
+  height:24px;
+  margin-left:-5px;
+  border:2px solid var(--card);
+  border-radius:50%;
+  flex:none;
+}
+#sec-schedule .mini .dots i:first-child{margin-left:0}
+#sec-schedule .mini .d-pr{background:#f59e0b}
+#sec-schedule .mini .d-dl{background:#e53935}
+#sec-schedule .mini .d-ra{background:#eab308}
+#sec-schedule .layers{
+  align-items:center;
+}
+#sec-schedule .layers label{
+  box-sizing:border-box;
+  align-items:center;
+  justify-content:flex-start;
+  line-height:1;
+  min-height:36px;
+}
+#sec-schedule .layers input{
+  display:block;
+  flex:0 0 16px;
+  align-self:center;
+  vertical-align:middle;
+}
+html[data-theme=dark] #sec-schedule .mini .dots i{border-color:var(--card)}
+@media(max-width:760px){
+  #sec-schedule .mini .c{min-height:58px!important}
+  #sec-schedule .mini .dots i{width:21px;height:21px;margin-left:-6px}
+}
+
+
+/* Calendar markers sit directly behind the date number, matching the today circle. */
+#sec-schedule .mini .c{
+  min-height:42px!important;
+  aspect-ratio:1;
+  display:grid!important;
+  place-items:center!important;
+  position:relative!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+#sec-schedule .mini .dn{
+  position:relative!important;
+  z-index:4!important;
+  display:grid!important;
+  place-items:center!important;
+  width:30px!important;
+  height:30px!important;
+  border-radius:50%!important;
+  background:transparent;
+  color:var(--tx);
+  flex:none!important;
+}
+#sec-schedule .mini .dots{
+  position:absolute!important;
+  inset:50% auto auto 50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:30px!important;
+  height:30px!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  display:block!important;
+  z-index:2!important;
+  pointer-events:none!important;
+}
+#sec-schedule .mini .dots i{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:30px!important;
+  height:30px!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  box-shadow:none!important;
+}
+/* If more than one event type shares a date, show one clear filled marker. */
+#sec-schedule .mini .d-pr{background:#f59e0b!important}
+#sec-schedule .mini .d-dl{background:#e53935!important}
+#sec-schedule .mini .d-ra{background:#eab308!important}
+#sec-schedule .mini .c.today .dn{
+  background:#202020!important;
+  color:#fff!important;
+  z-index:5!important;
+}
+#sec-schedule .mini .c[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--tx)!important;
+}
+#sec-schedule .mini .c.today[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)!important;
+}
+#sec-schedule .mini .c:hover .dn{background:var(--ink-3)}
+#sec-schedule .mini .c.today:hover .dn{background:#111!important}
+@media(max-width:760px){
+  #sec-schedule .mini .c{min-height:38px!important}
+  #sec-schedule .mini .dn,
+  #sec-schedule .mini .dots,
+  #sec-schedule .mini .dots i{width:28px!important;height:28px!important}
+}
+
+
+/* Final calendar marker alignment: center the event disc on the date numeral. */
+#sec-schedule .mini .c{
+  display:grid!important;
+  grid-template:1fr / 1fr!important;
+  place-items:center!important;
+  padding:0!important;
+}
+#sec-schedule .mini .dn{
+  grid-area:1 / 1!important;
+  justify-self:center!important;
+  align-self:center!important;
+  margin:0!important;
+  transform:none!important;
+}
+#sec-schedule .mini .dots{
+  grid-area:1 / 1!important;
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  width:30px!important;
+  height:30px!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  justify-self:center!important;
+  align-self:center!important;
+  z-index:2!important;
+  pointer-events:none!important;
+}
+#sec-schedule .mini .dots i{
+  position:absolute!important;
+  top:50%!important;
+  left:50%!important;
+  inset:auto!important;
+  transform:translate(-50%,-50%)!important;
+  width:30px!important;
+  height:30px!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:50%!important;
+}
+#sec-schedule .mini .d-pr{display:none!important}
+#sec-schedule .mini .d-dl{background:#e53935!important}
+#sec-schedule .mini .d-ra{background:#eab308!important}
+#sec-schedule .mini .d-dl-ra{
+  background:conic-gradient(#e53935 0 50%,#eab308 50% 100%)!important;
+}
+#sec-schedule .mini .c.today .dn{
+  background:#202020!important;
+  color:#fff!important;
+  z-index:5!important;
+}
+#sec-schedule .mini .c[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--tx)!important;
+}
+#sec-schedule .mini .c.today[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)!important;
+}
+@media(max-width:760px){
+  #sec-schedule .mini .dots,
+  #sec-schedule .mini .dots i{width:28px!important;height:28px!important}
+}
+
+
+/* Calendar action button */
+#sec-schedule .calendar-add-btn{
+  background:var(--red)!important;
+  border-color:var(--red)!important;
+  color:#fff!important;
+}
+#sec-schedule .calendar-add-btn:hover{
+  background:var(--red-hot)!important;
+  border-color:var(--red-hot)!important;
+  color:#fff!important;
+}
+
+
+/* Calendar marker fix: keep dates clear and place compact event dots below. */
+#sec-schedule .mini .c{
+  min-height:48px!important;
+  aspect-ratio:auto!important;
+  display:grid!important;
+  grid-template-rows:30px 9px!important;
+  grid-template-columns:1fr!important;
+  align-content:center!important;
+  justify-items:center!important;
+  gap:2px!important;
+  padding:2px 0!important;
+  overflow:visible!important;
+}
+#sec-schedule .mini .dn{
+  grid-row:1!important;
+  grid-column:1!important;
+  width:28px!important;
+  height:28px!important;
+  display:grid!important;
+  place-items:center!important;
+  position:relative!important;
+  z-index:4!important;
+  background:transparent!important;
+  color:var(--tx)!important;
+  border-radius:50%!important;
+}
+#sec-schedule .mini .dots{
+  grid-row:2!important;
+  grid-column:1!important;
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  width:auto!important;
+  height:8px!important;
+  min-height:8px!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:4!important;
+  pointer-events:none!important;
+}
+#sec-schedule .mini .dots i{
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  display:block!important;
+  width:7px!important;
+  height:7px!important;
+  min-width:7px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  box-shadow:none!important;
+}
+#sec-schedule .mini .d-pr{display:block!important;background:#f59e0b!important}
+#sec-schedule .mini .d-dl{display:block!important;background:#e53935!important}
+#sec-schedule .mini .d-ra{display:block!important;background:#eab308!important}
+#sec-schedule .mini .c.today .dn{
+  background:#202020!important;
+  color:#fff!important;
+}
+#sec-schedule .mini .c[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--tx)!important;
+}
+#sec-schedule .mini .c.today[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)!important;
+}
+#sec-schedule .mini .span{z-index:1!important}
+#sec-schedule .mini .dn,#sec-schedule .mini .dots{z-index:4!important}
+@media(max-width:760px){
+  #sec-schedule .mini .c{min-height:46px!important;grid-template-rows:28px 8px!important}
+  #sec-schedule .mini .dn{width:26px!important;height:26px!important}
+}
+
+
+/* Calendar refinement: production band, green published marker, vertical category toggles. */
+#sec-schedule .mini .c{position:relative!important;min-height:48px!important;aspect-ratio:auto!important;overflow:visible!important;display:grid!important;grid-template:1fr / 1fr!important;place-items:center!important;padding:0!important}
+#sec-schedule .mini .span{position:absolute!important;top:50%!important;left:0!important;right:0!important;bottom:auto!important;height:28px!important;inset-inline:0!important;transform:translateY(-50%)!important;border-radius:0!important;z-index:1!important;background:rgb(245 158 11 / 38%)!important;pointer-events:none!important}
+#sec-schedule .mini .span.inn{top:50%!important;left:0!important;right:0!important;bottom:auto!important;height:22px!important;inset:50% 0 auto!important;transform:translateY(-50%)!important;background:rgb(245 158 11 / 65%)!important}
+#sec-schedule .mini .dn{grid-area:1 / 1!important;position:relative!important;z-index:4!important;width:30px!important;height:30px!important;display:grid!important;place-items:center!important;margin:0!important;background:transparent!important;color:var(--tx)!important}
+#sec-schedule .mini .dots{grid-area:1 / 1!important;position:absolute!important;top:calc(50% + 17px)!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;width:auto!important;height:7px!important;min-height:7px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;margin:0!important;padding:0!important;z-index:4!important;pointer-events:none!important}
+#sec-schedule .mini .dots i{position:static!important;display:block!important;width:7px!important;height:7px!important;min-width:7px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-shadow:none!important}
+#sec-schedule .mini .d-pr{display:none!important}#sec-schedule .mini .d-ty{background:#269653!important}#sec-schedule .mini .d-ra{background:#eab308!important}#sec-schedule .mini .d-dl{background:#e53935!important}
+#sec-schedule .mini .c.today .dn{background:#202020!important;color:#fff!important;z-index:5!important}#sec-schedule .mini .c[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--tx)!important}#sec-schedule .mini .c.today[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)!important}
+#sec-schedule .layers{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;justify-items:stretch!important;gap:.45rem!important;width:100%!important}
+#sec-schedule .layers label{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:.6rem!important;width:100%!important;min-height:30px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;color:var(--tx)!important;font-size:.84rem!important;line-height:1.2!important;cursor:pointer!important}
+#sec-schedule .layers input{appearance:none!important;-webkit-appearance:none!important;display:inline-grid!important;place-content:center!important;flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;margin:0!important;padding:0!important;border:1.5px solid #b9b9b9!important;border-radius:50%!important;background:transparent!important;cursor:pointer!important}
+#sec-schedule .layers input:checked{border-color:var(--layer-color)!important;background:var(--layer-color)!important}#sec-schedule .layers input:focus-visible{outline:2px solid var(--tx)!important;outline-offset:3px!important}
+#sec-schedule .layers .layer-tayang{--layer-color:#269653}#sec-schedule .layers .layer-rapat{--layer-color:#eab308}#sec-schedule .layers .layer-produksi{--layer-color:#f59e0b}#sec-schedule .layers .layer-deadline{--layer-color:#e53935}
+@media(max-width:760px){#sec-schedule .mini .c{min-height:46px!important}#sec-schedule .mini .span{height:26px!important}#sec-schedule .mini .span.inn{height:20px!important}}
+
+
+/* Keep production dates to one uniform band: no layered opacity or overlap. */
+#sec-schedule .mini .span{height:28px!important;background:#f6c66b!important;opacity:1!important;box-shadow:none!important;}
+#sec-schedule .mini .span.inn{display:none!important;}
+#sec-schedule .mini .dots{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;white-space:nowrap!important;}
+#sec-schedule .mini .dots i{flex:0 0 7px!important;}
+@media(max-width:760px){#sec-schedule .mini .span{height:26px!important;}}
+
+
+/* Match calendar filter label text to each category indicator. */
+#sec-schedule .layers .layer-tayang{color:#269653!important;}
+#sec-schedule .layers .layer-produksi{color:#d88912!important;}
+
+
+/* Calendar side detail badges: match each category's calendar color. */
+#sec-schedule .detbox .ev.tayang{background:#e4f3e9!important;color:#197a3f!important;box-shadow:inset 0 0 0 1px #b8dfc5!important;}
+#sec-schedule .detbox .ev.produksi{background:#fff0d5!important;color:#a96300!important;box-shadow:inset 0 0 0 1px #f2d39a!important;}
+html[data-theme=dark] #sec-schedule .detbox .ev.tayang{background:#173b28!important;color:#8fe0aa!important;box-shadow:inset 0 0 0 1px #285d3d!important;}
+html[data-theme=dark] #sec-schedule .detbox .ev.produksi{background:#493315!important;color:#ffd18a!important;box-shadow:inset 0 0 0 1px #765323!important;}
+
+
+/* ===== Small alignment adjustments requested for Bulletin ===== */
+aside.side.desk > div.brand:nth-of-type(1) > i{
+  transform:translateX(-4px);
+}
+button.c:nth-of-type(30) > span.dn:nth-of-type(1){
+  transform:translateX(-39.5px);
+}
+div.layers:nth-of-type(3) > label.layer-tayang:nth-of-type(1),
+div.layers:nth-of-type(3) > label.layer-rapat:nth-of-type(2){
+  transform:translateX(39.5px);
+}
+
+
+/* ===== Accessibility contrast corrections (Impeccable audit) ===== */
+/* Sidebar, search shortcut, and breadcrumb secondary text. */
+aside.side.desk > div.brand > span.lbl > small{
+  color:#666!important;
+}
+aside.side.desk > label.search-wrap.side-search > kbd{
+  color:#555!important;
+  background:#f5f5f5!important;
+  border-color:#d2d2d2!important;
+}
+div.page-crumb.top-crumb > a{
+  color:#666!important;
+}
+
+/* Text on the selected red Bulletin card. */
+article.bc.on > p.sm{
+  color:#fff!important;
+}
+
+/* Calendar date numerals remain readable over the solid production band. */
+#sec-schedule .mini .c.out .dn,
+#sec-schedule .mini .c .dn{
+  color:#292015!important;
+}
+#sec-schedule .mini .c.today .dn{
+  color:#fff!important;
+}
+
+/* Category labels use darker accessible shades while retaining their hues. */
+#sec-schedule .layers .layer-tayang{color:#176b3b!important;}
+#sec-schedule .layers .layer-produksi{color:#874900!important;}
+
+/* Advisory contrast improvements. */
+div.bul-head > div > p.sm.mu{
+  color:#626262!important;
+}
+#sec-schedule .detbox .ev.produksi{
+  color:#874900!important;
+}
+
+/* Preserve contrast in dark theme. */
+html[data-theme=dark] aside.side.desk > div.brand > span.lbl > small,
+html[data-theme=dark] div.page-crumb.top-crumb > a{
+  color:#c2c2c7!important;
+}
+html[data-theme=dark] aside.side.desk > label.search-wrap.side-search > kbd{
+  color:#e0e0e4!important;
+  background:#303034!important;
+  border-color:#505056!important;
+}
+html[data-theme=dark] article.bc.on > p.sm{
+  color:#fff!important;
+}
+html[data-theme=dark] #sec-schedule .mini .c .dn{
+  color:#292015!important;
+}
+html[data-theme=dark] #sec-schedule .mini .c.today .dn{
+  color:#fff!important;
+}
+html[data-theme=dark] #sec-schedule .layers .layer-tayang{
+  color:#8fe0aa!important;
+}
+html[data-theme=dark] #sec-schedule .layers .layer-produksi{
+  color:#ffd18a!important;
+}
+html[data-theme=dark] div.bul-head > div > p.sm.mu{
+  color:#d0d0d4!important;
+}
+html[data-theme=dark] #sec-schedule .detbox .ev.produksi{
+  color:#ffd18a!important;
+}
