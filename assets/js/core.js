@@ -136,21 +136,21 @@
   MV.shell = (inner) => {
     const m = MV.me(), un = MV.unread();
     const items = nav(MV.navItems());
-    const sideHtml = `<div class="brand"><i class="notch"></i>Workspace Mineverse</div><nav class="nav" aria-label="Menu utama">${items}</nav>`;
+    const sideHtml = `<div class="brand"><i></i>Workspace Mineverse</div><nav class="nav" aria-label="Menu utama">${items}</nav>`;
     const r = MV.route();
     const hb = [
       ['#/general', 'home', 'Home', r.p === 'general'], ['#/workspace', 'work', 'Workspace', r.p === 'workspace' || r.p === 'room' || r.p === 'owner'],
       ['#/general/schedule', 'cal', 'Jadwal', false], ['#/general/propose', 'inbox', 'Propose', false],
     ];
     return `<div id="app"><aside class="side desk">${sideHtml}</aside>
-<div class="wrap"><div class="demo-banner" role="note">Demo: data contoh, bukan data asli. Perubahan tersimpan di browser ini saja.</div>
+<div class="wrap">
 <header class="top"><button class="btn sm" id="menu-btn" data-act="drawer" aria-label="Buka menu">${MV.ico('menu')}</button>
 <input class="in search" id="q" type="search" placeholder="Cari konten atau staff" aria-label="Quick search">
 <button class="btn sm" popovertarget="bell" aria-label="Notifikasi">${MV.ico('bell')}${un.length ? `<span class="badge">${un.length}</span>` : ''}</button>
 <button class="btn sm" popovertarget="prof">${MV.ico('user')}<span>${esc(m.nick)}</span></button></header>
 <div id="bell" popover><strong>Notifikasi</strong><div class="pop-menu">${un.length ? un.map((x) => `<span class="sm" style="padding:.4rem .6rem">${esc(x)}</span>`).join('') : '<span class="sm mu" style="padding:.4rem .6rem">Belum ada notifikasi.</span>'}</div></div>
 <div id="prof" popover><div class="pop-menu"><span class="sm mu" style="padding:.3rem .7rem">Lihat sebagai</span>${MV.personas().map((p) => `<button data-act="persona" data-k="${p.k}" ${p.k === MV.S.persona ? 'aria-current="true"' : ''}>${p.k === MV.S.persona ? '• ' : ''}${esc(p.t)}</button>`).join('')}<a href="#/poin">Halaman poin publik</a><button data-act="reset">Reset demo</button></div></div>
-<main id="main" tabindex="-1">${inner}</main></div></div>
+<main id="main" tabindex="-1">${inner}<p class="demo-banner" role="note">Demo: data contoh, bukan data asli. Perubahan tersimpan di browser ini saja.</p></main></div></div>
 <nav class="hotbar" aria-label="Menu cepat">${hb.map((h) => `<a href="${h[0]}" ${h[3] ? 'aria-current="page"' : ''}>${MV.ico(h[1])}${h[2]}</a>`).join('')}<button data-act="drawer">${MV.ico('menu')}Menu</button></nav>
 <dialog id="drawer" closedby="any"><div class="side">${sideHtml}</div></dialog><div id="toast" role="status"></div>`;
   };

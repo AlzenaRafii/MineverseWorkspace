@@ -93,15 +93,16 @@ ${MV.field('Isi pesan', 'text', { type: 'area', req: 1 })}
   V.general = () => {
     const m = MV.me(), S = MV.S;
     const act = m.room === 'creative' || m.room === 'producer' ? `${S.contents.filter((c) => c.by === m.id && c.status === 'draf').length} draf menunggu dikirim` : m.room === 'narrator' || m.room === 'editor' ? `${S.tasks.filter((t) => t.to === m.id && t.status === 'menunggu').length} tugas menunggu jawabanmu` : m.room === 'management' ? `${S.contents.filter((c) => c.status === 'dikirim').length} konten menunggu dijadwalkan` : m.room === 'hr' ? `${S.subs.filter((s) => (s.cat === 'hiatus' || s.cat === 'poin') && s.status === 'belum').length} pesan baru di Inbox HR` : `${S.subs.filter((s) => s.status === 'belum').length} pengajuan belum dibaca`;
-    return `<div class="stack" style="gap:2rem"><section id="sec-home" class="stack"><div><div class="greet">${greet()}, ${esc(m.nick)}</div><p class="mu">Kali ini mau ngapain? ${esc(act)}.</p></div>
-<div class="row"><a class="btn pri" href="#/workspace">Ke Workspace</a><a class="btn" href="#/general/propose">Kirim pengajuan</a></div></section>
+    return `<div class="stack" style="gap:3rem"><section id="sec-home" class="stack"><div><div class="greet">${greet()}, ${esc(m.nick)}</div><p class="mu">Kali ini mau ngapain? ${esc(act)}.</p></div>
+<div class="row"><a class="btn pri" href="#/workspace">Ke Workspace</a><a class="btn" href="#/general/propose">Kirim pengajuan</a></div>
+<div class="grid"><div class="card"><div class="mu sm">Konten berjalan</div><div class="num" style="margin-top:.8rem">${S.contents.filter((c) => c.status === 'terjadwal' || c.status === 'produksi').length}</div></div><div class="card"><div class="mu sm">Sudah publish</div><div class="num" style="margin-top:.8rem">${S.contents.filter((c) => c.status === 'publish').length}</div></div><div class="card"><div class="mu sm">${m.s ? 'Poinmu' : 'Staff aktif'}</div><div class="num" style="margin-top:.8rem">${m.s ? m.s.pts : S.staff.filter((x) => x.active).length}</div></div></div></section>
 ${bulletin()}${schedule()}${statistic()}${propose()}</div>`;
   };
 
   V.workspace = () => `<div class="stack"><h1>Workspace</h1><p class="mu">Pilih ruang. Kamu hanya bisa masuk ke ruangmu sendiri.</p><div class="grid">${MV.ROOMS.map((r) => {
     const ok = MV.can(r.id), st = MV.S.staff.filter((s) => s.room === r.id && s.active);
     const av = st.filter((s) => s.avail.on).length;
-    return `<article class="card notch room"><div class="pic">${esc(r.name)}</div><div class="in-b"><div class="row"><h3>${r.name}</h3><span class="sp"></span><span class="tag ${av ? 'ok' : 'warn'}">${av ? 'Available' : 'Tidak available'}</span></div><p class="sm mu">${r.desc}</p><div class="sm mu">${st.length} staff</div>${ok ? `<a class="btn pri" href="#/room/${r.id}">Masuk</a>` : '<button class="btn" disabled>Bukan ruangmu</button>'}</div></article>`;
+    return `<article class="card room"><div class="pic">${esc(r.name)}</div><div class="in-b"><div class="row"><h3>${r.name}</h3><span class="sp"></span><span class="tag ${av ? 'ok' : 'warn'}">${av ? 'Available' : 'Tidak available'}</span></div><p class="sm mu">${r.desc}</p><div class="sm mu">${st.length} staff</div>${ok ? `<a class="btn pri" href="#/room/${r.id}">Masuk</a>` : '<button class="btn" disabled>Bukan ruangmu</button>'}</div></article>`;
   }).join('')}</div></div>`;
 
   V.rules = () => `<div class="stack"><h1>Aturan dan poin</h1><p>Setiap staff mulai dari 100 poin. Poin hanya berkurang. Kalau poin mencapai 0, staff keluar dari Mineverse. Owner tidak kena poin.</p><p class="sm mu">Isi aturan di demo ini ringkasan contoh. Aturan asli ada di versi internal.</p>
