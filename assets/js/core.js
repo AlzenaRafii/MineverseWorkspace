@@ -150,7 +150,7 @@
   MV.shell = (inner) => {
     const m = MV.me(), un = MV.unread();
     const items = nav(MV.navItems());
-    const sideHtml = `<div class="brand"><i></i><span class="lbl">Mineverse Workspace</span></div><nav class="nav" aria-label="Menu utama">${items}</nav>`;
+    const sideHtml = `<div class="brand"><i></i><span class="lbl"><strong>Mineverse</strong><small>WORKSPACE</small></span></div><nav class="nav" aria-label="Menu utama">${items}</nav><div class="side-profile"><span class="side-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span class="side-person"><strong>${esc(m.nick)}</strong><small>${esc(m.cat)}${m.room ? " · " + esc(MV.ROOMS.find((x) => x.id === m.room).name) : ""}</small></span><span class="side-status"></span></div>`;
     const r = MV.route();
     const hb = [
       ['#/general', 'home', 'Home', r.p === 'general'], ['#/workspace', 'work', 'Workspace', r.p === 'workspace' || r.p === 'room' || r.p === 'owner'],
