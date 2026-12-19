@@ -33,6 +33,7 @@
       owner: 'M12 3l3 6 6 1-4.5 4.5L18 21l-6-3-6 3 1.5-6.5L3 10l6-1z', web: 'M3 4h18v16H3zM3 9h18', user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
       search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5', rule: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
       chart: 'M4 20V10M10 20V4M16 20v-8M22 20H2', plus: 'M12 5v14M5 12h14', mega: 'M3 11v3l12 5V6L3 11zM18 9a4 4 0 010 6', chev: 'M6 9l6 6 6-6', panel: 'M3 4h18v16H3zM9 4v16',
+      moon: 'M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
       creative: 'M12 20l8-8-5-5-8 8v5zM14 6l4 4', narrator: 'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4', editor: 'M4 5h16v14H4zM8 5v14M16 5v14',
       producer: 'M5 4l14 8-14 8z', management: 'M3 7h18v13H3zM8 7V4h8v3', hr: 'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M17 8a3 3 0 010 6M21 20a5 5 0 00-4-5',
     }[n] || '';
@@ -112,6 +113,12 @@
   MV.ui = (() => { try { return JSON.parse(localStorage.getItem('mv-ui')) || {}; } catch (e) { return {}; } })();
   MV.ui.open = MV.ui.open || {};
   const saveUi = () => { try { localStorage.setItem('mv-ui', JSON.stringify(MV.ui)); } catch (e) {} };
+
+  /* mode gelap dan terang (tersimpan di browser) */
+  MV.applyTheme = () => document.documentElement.setAttribute('data-theme', MV.ui.theme === 'dark' ? 'dark' : 'light');
+  MV.applyTheme();
+  MV.acts.theme = () => { MV.ui.theme = MV.ui.theme === 'dark' ? 'light' : 'dark'; saveUi(); MV.applyTheme(); MV.render(); };
+
   const L = (i) => `<a href="${i.href}" ${i.on ? 'aria-current="page"' : ''} title="${esc(i.t)}">${MV.ico(i.ico)}<span class="lbl">${esc(i.t)}</span></a>`;
   function nav(items) {
     return items.map((i) => {
@@ -137,18 +144,22 @@
   };
   MV.acts.grp = (el) => { const o = el.getAttribute('aria-expanded') !== 'true'; MV.ui.open[el.dataset.k] = o; saveUi(); document.querySelectorAll('.chev[data-k="' + el.dataset.k + '"]').forEach((c) => { c.setAttribute('aria-expanded', o); c.closest('.g').querySelector('.kids').hidden = !o; }); };
   MV.acts.collapse = () => { MV.ui.col = !MV.ui.col; saveUi(); MV.render(); };
-  MV.unread = () => {
-    const m = MV.me(); let n = [];
-    const S = MV.S;
-    if (m.cat === 'Owner') { S.subs.filter((s) => s.status === 'belum').forEach((s) => n.push('Pengajuan baru: ' + (s.cat === 'projek' ? 'Ajukan projek' : s.cat === 'feedback' ? 'Feedback' : s.cat === 'hiatus' ? 'Hiatus' : 'Keberatan poin') + ' dari ' + MV.nick(s.by))); }
-    if (m.room === 'hr') S.subs.filter((s) => (s.cat === 'hiatus' || s.cat === 'poin') && s.status === 'belum').forEach((s) => n.push('Inbox HR: ' + MV.nick(s.by)));
-    if (m.room === 'management') S.contents.filter((c) => c.status === 'dikirim').forEach((c) => n.push('Konten menunggu jadwal: ' + c.title));
-    if (m.room === 'narrator' || m.room === 'editor') S.tasks.filter((t) => t.to === m.id && t.status === 'menunggu').forEach((t) => n.push('Tugas baru: ' + t.type));
-    if (m.room === 'hr') S.tasks.filter((t) => t.status === 'ditolak').forEach((t) => n.push('Tugas ditolak, perlu dicari ulang'));
+  /* notifikasi: tiap item punya tujuan (halaman, dan tab kalau ada) */
+  MV.notifs = () => {
+    const m = MV.me(), S = MV.S, n = [], own = m.id ? '#/room/' + m.id : '#/owner';
+    const add = (t, d, href, ico, g, tb) => n.push({ t, d, href, ico, g, tb });
+    const lab = (s) => s.title || (MV.CATS || {})[s.cat] || 'Pengajuan';
+    const ct = (id) => { const c = S.contents.find((x) => x.id === id); return c ? c.title : ''; };
+    if (m.cat === 'Owner') S.subs.filter((s) => s.status === 'belum').forEach((s) => add(lab(s), 'Pengajuan baru dari ' + MV.nick(s.by), '#/owner', 'inbox', 'ow', 'inbox'));
+    if (m.room === 'hr') S.subs.filter((s) => (s.cat === 'hiatus' || s.cat === 'poin') && s.status === 'belum').forEach((s) => add(lab(s), 'Inbox HR dari ' + MV.nick(s.by), own, 'inbox', 'hr', 'inbox'));
+    if (m.room === 'management') S.contents.filter((c) => c.status === 'dikirim').forEach((c) => add('Konten menunggu jadwal', c.title, own, 'cal', 'mg', 'masuk'));
+    if (m.room === 'narrator' || m.room === 'editor') S.tasks.filter((t) => t.to === m.id && t.status === 'menunggu').forEach((t) => add('Tugas baru: ' + t.type, ct(t.contentId), own, 'work', null, null));
+    if (m.room === 'hr') S.tasks.filter((t) => t.status === 'ditolak').forEach((t) => add('Tugas ditolak', 'Perlu dicari ulang: ' + ct(t.contentId), own, 'work', 'hr', 'tugas'));
     return n;
   };
+  MV.unread = () => MV.notifs().map((x) => x.t + (x.d ? ': ' + x.d : ''));
   MV.shell = (inner) => {
-    const m = MV.me(), un = MV.unread();
+    const m = MV.me(), un = MV.notifs(), dk = MV.ui.theme === 'dark';
     const items = nav(MV.navItems());
     const sideHtml = `<div class="brand"><i></i><span class="lbl"><strong>Mineverse</strong><small>WORKSPACE</small></span><button class="side-collapse" data-act="collapse" aria-label="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}" title="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}">${MV.ico('panel')}</button></div><label class="search-wrap side-search">${MV.ico('search')}<input class="in search" type="search" placeholder="Cari apa saja..." aria-label="Quick search"><kbd>⌘ K</kbd></label><nav class="nav" aria-label="Menu utama">${items}</nav><div class="side-profile"><span class="side-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span class="side-person"><strong>${esc(m.nick)}</strong><small>${esc(m.cat)}${m.room ? " · " + esc(MV.ROOMS.find((x) => x.id === m.room).name) : ""}</small></span><span class="side-status"></span></div>`;
     const r = MV.route();
@@ -158,8 +169,8 @@
     ];
     return `<div id="app" class="${MV.ui.col ? 'col' : ''}"><aside class="side desk">${sideHtml}</aside>
 <div class="wrap">
-<header class="top"><div class="top-left"><button class="btn sm" id="menu-btn" data-act="drawer" aria-label="Buka menu">${MV.ico('menu')}</button><div class="page-crumb top-crumb"><span>${MV.ico('home')}</span><a href="${MV.crumb(r)[1]}">${esc(MV.crumb(r)[0])}</a><i>/</i><strong id="crumb-cur">${esc(MV.crumb(r)[2])}</strong></div></div><div class="top-actions"><a class="top-icon" href="#/account" aria-label="Pengaturan akun" title="Pengaturan">${MV.ico('rule')}</a><button class="top-icon notify-btn" popovertarget="bell" aria-label="Notifikasi" title="Notifikasi">${MV.ico('bell')}${un.length ? `<span class="badge">${un.length}</span>` : ''}</button><button class="top-account" popovertarget="prof"><span class="top-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span>${esc(m.nick)}</span>${MV.ico('chev')}</button></div></header>
-<div id="bell" popover><strong>Notifikasi</strong><div class="pop-menu">${un.length ? un.map((x) => `<span class="sm" style="padding:.4rem .6rem">${esc(x)}</span>`).join('') : '<span class="sm mu" style="padding:.4rem .6rem">Belum ada notifikasi.</span>'}</div></div>
+<header class="top"><div class="top-left"><button class="btn sm" id="menu-btn" data-act="drawer" aria-label="Buka menu">${MV.ico('menu')}</button><div class="page-crumb top-crumb"><span>${MV.ico('home')}</span><a href="${MV.crumb(r)[1]}">${esc(MV.crumb(r)[0])}</a><i>/</i><strong id="crumb-cur">${esc(MV.crumb(r)[2])}</strong></div></div><div class="top-actions"><button class="top-icon theme-btn" data-act="theme" aria-label="${dk ? 'Pakai mode terang' : 'Pakai mode gelap'}" title="${dk ? 'Mode terang' : 'Mode gelap'}">${MV.ico(dk ? 'sun' : 'moon')}</button><button class="top-icon notify-btn" popovertarget="bell" aria-label="Notifikasi" title="Notifikasi">${MV.ico('bell')}${un.length ? `<span class="badge">${un.length}</span>` : ''}</button><button class="top-account" popovertarget="prof"><span class="top-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span>${esc(m.nick)}</span>${MV.ico('chev')}</button></div></header>
+<div id="bell" popover><div class="notif-head"><strong>Notifikasi</strong>${un.length ? `<span class="notif-count">${un.length} baru</span>` : ''}</div><div class="notif-list">${un.length ? un.map((x) => `<a class="notif" href="${x.href}"${x.g ? ` data-g="${x.g}" data-t="${x.tb}"` : ''}><span class="notif-ico">${MV.ico(x.ico)}</span><span class="notif-txt"><strong>${esc(x.t)}</strong><small>${esc(x.d)}</small></span><span class="notif-go">${MV.ico('chev')}</span></a>`).join('') : '<div class="notif-empty">Belum ada notifikasi.</div>'}</div></div>
 <div id="prof" popover><div class="pop-menu"><span class="sm mu" style="padding:.3rem .7rem">Lihat sebagai</span>${MV.personas().map((p) => `<button data-act="persona" data-k="${p.k}" ${p.k === MV.S.persona ? 'aria-current="true"' : ''}>${p.k === MV.S.persona ? '• ' : ''}${esc(p.t)}</button>`).join('')}<a href="#/poin">Halaman poin publik</a><button data-act="reset">Reset demo</button></div></div>
 <main id="main" tabindex="-1">${inner}<p class="demo-banner" role="note">Demo: data contoh, bukan data asli. Perubahan tersimpan di browser ini saja.</p></main></div></div>
 <nav class="hotbar" aria-label="Menu cepat">${hb.map((h) => `<a href="${h[0]}" ${h[3] ? 'aria-current="page"' : ''}>${MV.ico(h[1])}${h[2]}</a>`).join('')}<button data-act="drawer">${MV.ico('menu')}Menu</button></nav>
@@ -208,6 +219,13 @@
     const rc = b.getBoundingClientRect();
     el.style.top = rc.bottom + 8 + 'px'; el.style.left = 'auto'; el.style.right = Math.max(8, innerWidth - rc.right) + 'px';
   }, true);
+  /* klik notifikasi: buka tab tujuan, tutup popover, lalu pindah halaman */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a.notif'); if (!a) return;
+    if (a.dataset.g) MV.tabs[a.dataset.g] = a.dataset.t;
+    const p = document.getElementById('bell'); try { p.hidePopover(); } catch (x) {}
+    if (location.hash === a.getAttribute('href')) MV.render();
+  });
   MV.search = (q) => {
     q = q.trim().toLowerCase(); if (!q) return;
     const m = MV.me();
