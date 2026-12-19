@@ -132,9 +132,9 @@
     const it = [
       { k: 'general', t: 'General', href: '#/general', ico: 'home', on: r.p === 'general' && !r.a, kids: [
         { t: 'Bulletin', href: '#/general/bulletin', ico: 'mega', on: r.p === 'general' && r.a === 'bulletin' },
-        { t: 'Statistic', href: '#/general/statistic', ico: 'chart', on: r.p === 'general' && r.a === 'statistic' }, { t: 'Schedule', href: '#/general/schedule', ico: 'cal', on: r.p === 'general' && r.a === 'schedule' }, { t: 'Agenda', href: '#/general/agenda', ico: 'cal', on: r.p === 'general' && r.a === 'agenda' },
+        { t: 'Statistic', href: '#/general/statistic', ico: 'chart', on: r.p === 'general' && r.a === 'statistic' }, { t: 'Schedule', href: '#/general/schedule', ico: 'cal', on: r.p === 'general' && r.a === 'schedule' },
         { t: 'Propose', href: '#/general/propose', ico: 'inbox', on: r.p === 'general' && r.a === 'propose' }] },
-      { k: 'workspace', t: 'Workspace', href: '#/workspace', ico: 'work', on: r.p === 'workspace', kids: MV.roomStaff().map((x) => ({ t: MV.isOwner() ? `${MV.ROOMS.find((q) => q.id === x.room).name} · ${x.nick}` : MV.ROOMS.find((q) => q.id === x.room).name, href: '#/room/' + x.id, ico: x.room, on: r.p === 'room' && r.a === x.id })) },
+      { k: 'workspace', t: 'Workspace', href: '#/workspace', ico: 'work', on: r.p === 'workspace', kids: MV.wsKids(r) },
     ];
     if (m.cat === 'Owner') it.push({ t: 'Owner', href: '#/owner', ico: 'owner', on: r.p === 'owner' });
     it.push({ t: 'Aturan dan poin', href: '#/rules', ico: 'rule', on: r.p === 'rules' });
@@ -169,7 +169,7 @@
   MV.shell = (inner) => {
     const m = MV.me(), un = MV.notifs(), dk = MV.ui.theme === 'dark';
     const items = nav(MV.navItems());
-    const sideHtml = `<div class="brand"><i></i><span class="lbl"><strong>Mineverse</strong><small>WORKSPACE</small></span><button class="side-collapse" data-act="collapse" aria-label="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}" title="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}">${MV.ico('panel')}</button></div><label class="search-wrap side-search">${MV.ico('search')}<input class="in search" type="search" placeholder="Cari apa saja..." aria-label="Quick search"><kbd>⌘ K</kbd></label><nav class="nav" aria-label="Menu utama">${items}</nav><div class="side-profile"><span class="side-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span class="side-person"><strong>${esc(m.nick)}</strong><small>${esc(m.cat)}${m.room ? " · " + esc(MV.ROOMS.find((x) => x.id === m.room).name) : ""}</small></span><span class="side-status"></span></div>`;
+    const sideHtml = `<div class="brand"><i></i><span class="lbl"><strong>Mineverse</strong><small>WORKSPACE</small></span><button class="side-collapse" data-act="collapse" aria-label="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}" title="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}">${MV.ico('panel')}</button></div><label class="search-wrap side-search">${MV.ico('search')}<input class="in search" type="search" placeholder="Cari apa saja..." aria-label="Quick search"><div class="sr-list" hidden role="listbox" aria-label="Hasil cari"></div></label><nav class="nav" aria-label="Menu utama">${items}</nav><div class="side-profile"><span class="side-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span class="side-person"><strong>${esc(m.nick)}</strong><small>${esc(m.cat)}${m.room ? " · " + esc(MV.ROOMS.find((x) => x.id === m.room).name) : ""}</small></span><span class="side-status"></span></div>`;
     const r = MV.route();
     const hb = [
       ['#/general', 'home', 'Home', r.p === 'general'], ['#/workspace', 'work', 'Workspace', r.p === 'workspace' || r.p === 'room' || r.p === 'owner'],
@@ -205,9 +205,6 @@
     MV.spy(r);
     const d = document.getElementById('drawer');
     d.addEventListener('click', (e) => { if (e.target.closest('a')) d.close(); });
-    document.querySelectorAll('.side-search input').forEach((q) => {
-      q.addEventListener('keydown', (e) => { if (e.key === 'Enter') MV.search(q.value); });
-    });
     if (MV.pendingScroll) { const t = document.getElementById(MV.pendingScroll); MV.pendingScroll = null; if (t) t.scrollIntoView(); } else window.scrollTo(0, keepScroll);
   };
   MV.spy = (r) => {
@@ -234,16 +231,40 @@
     const p = document.getElementById('bell'); try { p.hidePopover(); } catch (x) {}
     if (location.hash === a.getAttribute('href')) MV.render();
   });
-  MV.search = (q) => {
-    q = q.trim().toLowerCase(); if (!q) return;
-    const m = MV.me();
-    const cs = MV.S.contents.filter((c) => c.title.toLowerCase().includes(q));
-    const ss = (m.cat === 'Owner' || m.room === 'hr' ? MV.S.staff : MV.S.staff.filter((s) => s.active)).filter((s) => s.nick.toLowerCase().includes(q));
-    MV.dlg('Hasil cari: ' + q, `<div class="stack">${cs.map((c) => `<div>${esc(c.title)} <span class="tag">${MV.statusLabel[c.status]}</span></div>`).join('')}${ss.map((s) => `<div>${esc(s.nick)} <span class="mu sm">${s.room ? MV.ROOMS.find((r) => r.id === s.room).name : s.div.join(', ')}</span></div>`).join('')}${cs.length + ss.length ? '' : '<p class="mu">Tidak ada hasil.</p>'}</div>`, null);
+  MV.find = (q) => {
+    q = q.trim().toLowerCase(); if (!q) return [];
+    const m = MV.me(), out = [], rs = MV.roomStaff();
+    const pages = [['Home', '#/general'], ['Bulletin', '#/general/bulletin'], ['Statistic', '#/general/statistic'], ['Schedule', '#/general/schedule'], ['Propose', '#/general/propose'], ['Workspace', '#/workspace'], ['Aturan dan poin', '#/rules']];
+    if (m.cat === 'Owner') pages.push(['Owner', '#/owner']);
+    pages.forEach(([t, h]) => { if (t.toLowerCase().includes(q)) out.push({ t, s: 'Halaman', h }); });
+    rs.forEach((x) => { const g = MV.ROOMS.find((o) => o.id === x.room), name = MV.rm ? MV.rm(x).name : g.name; if ((name + ' ' + x.nick + ' ' + g.name).toLowerCase().includes(q)) out.push({ t: name, s: 'Room · ' + x.nick + ' · ' + g.name, h: '#/room/' + x.id }); });
+    MV.S.contents.filter((c) => c.title.toLowerCase().includes(q)).forEach((c) => out.push({ t: c.title, s: 'Konten · ' + (MV.statusLabel[c.status] || c.status), h: rs.some((x) => x.id === c.by) ? '#/room/' + c.by : '#/general/schedule' }));
+    return out.slice(0, 8);
   };
+  const srBox = (q) => q.closest('.side-search').querySelector('.sr-list');
+  document.addEventListener('input', (e) => {
+    const q = e.target.closest && e.target.closest('.side-search input'); if (!q) return;
+    const box = srBox(q), res = MV.find(q.value);
+    if (!q.value.trim()) { box.hidden = true; return; }
+    box.innerHTML = res.length ? res.map((x, i) => `<a class="sr-it ${i === 0 ? 'sel' : ''}" href="${esc(x.h)}" role="option"><strong>${esc(x.t)}</strong><small>${esc(x.s)}</small></a>`).join('') : '<p class="mu sm" style="padding:.6rem .7rem">Tidak ada hasil.</p>';
+    box.hidden = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    const q = e.target.closest && e.target.closest('.side-search input'); if (!q) return;
+    const box = srBox(q), its = [...box.querySelectorAll('.sr-it')]; let i = its.findIndex((a) => a.classList.contains('sel'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!its.length) return; if (its[i]) its[i].classList.remove('sel'); i = (i + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length; its[i].classList.add('sel'); its[i].scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter') { e.preventDefault(); const a = its[Math.max(i, 0)]; if (a) { location.hash = a.getAttribute('href'); q.value = ''; box.hidden = true; q.blur(); } }
+    else if (e.key === 'Escape') { q.value = ''; box.hidden = true; }
+  });
+  document.addEventListener('click', (e) => {
+    const hit = e.target.closest('.sr-it');
+    document.querySelectorAll('.sr-list').forEach((b) => { if (hit || !b.closest('.side-search').contains(e.target)) b.hidden = true; });
+    if (hit) document.querySelectorAll('.side-search input').forEach((i) => (i.value = ''));
+  });
   window.addEventListener('hashchange', () => {
     const r = MV.route();
     if (r.p === 'general' && r.a) MV.pendingScroll = 'sec-' + r.a;
+    if (r.p === 'workspace' && r.a) MV.pendingScroll = 'ws-' + r.a;
     MV.render();
   });
 })();
