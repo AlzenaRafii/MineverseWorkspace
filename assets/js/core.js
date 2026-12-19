@@ -150,15 +150,15 @@
   MV.shell = (inner) => {
     const m = MV.me(), un = MV.unread();
     const items = nav(MV.navItems());
-    const sideHtml = `<div class="brand"><i></i><span class="lbl"><strong>Mineverse</strong><small>WORKSPACE</small></span></div><nav class="nav" aria-label="Menu utama">${items}</nav><div class="side-profile"><span class="side-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span class="side-person"><strong>${esc(m.nick)}</strong><small>${esc(m.cat)}${m.room ? " · " + esc(MV.ROOMS.find((x) => x.id === m.room).name) : ""}</small></span><span class="side-status"></span></div>`;
+    const sideHtml = `<div class="brand"><i></i><span class="lbl"><strong>Mineverse</strong><small>WORKSPACE</small></span><button class="side-collapse" data-act="collapse" aria-label="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}" title="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}">${MV.ico('panel')}</button></div><label class="search-wrap side-search">${MV.ico('search')}<input class="in search" type="search" placeholder="Cari apa saja..." aria-label="Quick search"><kbd>⌘ K</kbd></label><nav class="nav" aria-label="Menu utama">${items}</nav><div class="side-profile"><span class="side-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span class="side-person"><strong>${esc(m.nick)}</strong><small>${esc(m.cat)}${m.room ? " · " + esc(MV.ROOMS.find((x) => x.id === m.room).name) : ""}</small></span><span class="side-status"></span></div>`;
     const r = MV.route();
     const hb = [
       ['#/general', 'home', 'Home', r.p === 'general'], ['#/workspace', 'work', 'Workspace', r.p === 'workspace' || r.p === 'room' || r.p === 'owner'],
       ['#/general/schedule', 'cal', 'Jadwal', false], ['#/general/propose', 'inbox', 'Propose', false],
     ];
-    return `<div id="app" class="${MV.ui.col ? 'col' : ''}"><aside class="side desk">${sideHtml}<button class="colbtn" data-act="collapse" aria-label="${MV.ui.col ? 'Lebarkan menu' : 'Kecilkan menu'}">${MV.ico('panel')}<span class="lbl">Kecilkan menu</span></button></aside>
+    return `<div id="app" class="${MV.ui.col ? 'col' : ''}"><aside class="side desk">${sideHtml}</aside>
 <div class="wrap">
-<header class="top"><div class="top-left"><button class="btn sm" id="menu-btn" data-act="drawer" aria-label="Buka menu">${MV.ico('menu')}</button><label class="search-wrap">${MV.ico('search')}<input class="in search" id="q" type="search" placeholder="Cari apa saja..." aria-label="Quick search"><kbd>⌘ K</kbd></label></div><div class="top-actions"><a class="top-icon" href="#/account" aria-label="Pengaturan akun" title="Pengaturan">${MV.ico('rule')}</a><button class="top-icon notify-btn" popovertarget="bell" aria-label="Notifikasi" title="Notifikasi">${MV.ico('bell')}${un.length ? `<span class="badge">${un.length}</span>` : ''}</button><button class="top-account" popovertarget="prof"><span class="top-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span>${esc(m.nick)}</span>${MV.ico('chev')}</button></div></header>
+<header class="top"><div class="top-left"><button class="btn sm" id="menu-btn" data-act="drawer" aria-label="Buka menu">${MV.ico('menu')}</button></div><div class="top-actions"><a class="top-icon" href="#/account" aria-label="Pengaturan akun" title="Pengaturan">${MV.ico('rule')}</a><button class="top-icon notify-btn" popovertarget="bell" aria-label="Notifikasi" title="Notifikasi">${MV.ico('bell')}${un.length ? `<span class="badge">${un.length}</span>` : ''}</button><button class="top-account" popovertarget="prof"><span class="top-avatar">${esc(m.nick.slice(0,1).toUpperCase())}</span><span>${esc(m.nick)}</span>${MV.ico('chev')}</button></div></header>
 <div id="bell" popover><strong>Notifikasi</strong><div class="pop-menu">${un.length ? un.map((x) => `<span class="sm" style="padding:.4rem .6rem">${esc(x)}</span>`).join('') : '<span class="sm mu" style="padding:.4rem .6rem">Belum ada notifikasi.</span>'}</div></div>
 <div id="prof" popover><div class="pop-menu"><span class="sm mu" style="padding:.3rem .7rem">Lihat sebagai</span>${MV.personas().map((p) => `<button data-act="persona" data-k="${p.k}" ${p.k === MV.S.persona ? 'aria-current="true"' : ''}>${p.k === MV.S.persona ? '• ' : ''}${esc(p.t)}</button>`).join('')}<a href="#/poin">Halaman poin publik</a><button data-act="reset">Reset demo</button></div></div>
 <main id="main" tabindex="-1">${inner}<p class="demo-banner" role="note">Demo: data contoh, bukan data asli. Perubahan tersimpan di browser ini saja.</p></main></div></div>
@@ -179,8 +179,9 @@
     root.innerHTML = MV.shell(v(r.a));
     const d = document.getElementById('drawer');
     d.addEventListener('click', (e) => { if (e.target.closest('a')) d.close(); });
-    const q = document.getElementById('q');
-    q.addEventListener('keydown', (e) => { if (e.key === 'Enter') MV.search(q.value); });
+    document.querySelectorAll('.side-search input').forEach((q) => {
+      q.addEventListener('keydown', (e) => { if (e.key === 'Enter') MV.search(q.value); });
+    });
     if (MV.pendingScroll) { const t = document.getElementById(MV.pendingScroll); MV.pendingScroll = null; if (t) t.scrollIntoView(); } else window.scrollTo(0, keepScroll);
   };
   MV.search = (q) => {
