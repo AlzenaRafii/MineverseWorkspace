@@ -201,3 +201,21 @@ html[data-theme=dark] select:not([multiple]){
   border-color:var(--line);
   color:var(--tx);
 }
+
+
+/* Proposal: title input and quick-setup dropdown share one aligned row. */
+#subform .proposal-fields{
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);
+  align-items:end;
+  gap:1rem;
+  width:100%;
+}
+#subform .proposal-fields .f{min-width:0}
+#subform .proposal-fields .proposal-title-field>.f,
+#subform .proposal-fields .proposal-quick-field{display:flex;flex-direction:column;gap:.45rem}
+#subform .proposal-fields input.in,
+#subform .proposal-fields select.in{width:100%;min-width:0;min-height:44px}
+@media(max-width:640px){
+  #subform .proposal-fields{grid-template-columns:1fr;gap:.8rem}
+}
