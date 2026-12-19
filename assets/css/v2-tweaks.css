@@ -433,3 +433,74 @@ html[data-theme=dark] #sec-schedule .mini .dots i{border-color:var(--card)}
   #sec-schedule .mini .c{min-height:58px!important}
   #sec-schedule .mini .dots i{width:21px;height:21px;margin-left:-6px}
 }
+
+
+/* Calendar markers sit directly behind the date number, matching the today circle. */
+#sec-schedule .mini .c{
+  min-height:42px!important;
+  aspect-ratio:1;
+  display:grid!important;
+  place-items:center!important;
+  position:relative!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+#sec-schedule .mini .dn{
+  position:relative!important;
+  z-index:4!important;
+  display:grid!important;
+  place-items:center!important;
+  width:30px!important;
+  height:30px!important;
+  border-radius:50%!important;
+  background:transparent;
+  color:var(--tx);
+  flex:none!important;
+}
+#sec-schedule .mini .dots{
+  position:absolute!important;
+  inset:50% auto auto 50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:30px!important;
+  height:30px!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  display:block!important;
+  z-index:2!important;
+  pointer-events:none!important;
+}
+#sec-schedule .mini .dots i{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:30px!important;
+  height:30px!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  box-shadow:none!important;
+}
+/* If more than one event type shares a date, show one clear filled marker. */
+#sec-schedule .mini .d-pr{background:#f59e0b!important}
+#sec-schedule .mini .d-dl{background:#e53935!important}
+#sec-schedule .mini .d-ra{background:#eab308!important}
+#sec-schedule .mini .c.today .dn{
+  background:#202020!important;
+  color:#fff!important;
+  z-index:5!important;
+}
+#sec-schedule .mini .c[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--tx)!important;
+}
+#sec-schedule .mini .c.today[aria-pressed=true] .dn{
+  box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)!important;
+}
+#sec-schedule .mini .c:hover .dn{background:var(--ink-3)}
+#sec-schedule .mini .c.today:hover .dn{background:#111!important}
+@media(max-width:760px){
+  #sec-schedule .mini .c{min-height:38px!important}
+  #sec-schedule .mini .dn,
+  #sec-schedule .mini .dots,
+  #sec-schedule .mini .dots i{width:28px!important;height:28px!important}
+}
