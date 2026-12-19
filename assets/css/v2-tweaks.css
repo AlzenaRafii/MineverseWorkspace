@@ -685,3 +685,8 @@ html[data-theme=dark] #sec-schedule .mini .dots i{border-color:var(--card)}
 #sec-schedule .mini .dots{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;white-space:nowrap!important;}
 #sec-schedule .mini .dots i{flex:0 0 7px!important;}
 @media(max-width:760px){#sec-schedule .mini .span{height:26px!important;}}
+
+
+/* Match calendar filter label text to each category indicator. */
+#sec-schedule .layers .layer-tayang{color:#269653!important;}
+#sec-schedule .layers .layer-produksi{color:#d88912!important;}
