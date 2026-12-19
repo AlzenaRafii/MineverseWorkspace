@@ -429,3 +429,8 @@ dialog form{padding:1.5rem}
   white-space:nowrap;
 }
 .page-crumb>span,.page-crumb>i,.page-crumb>strong{display:inline-flex;align-items:center;flex:none}
+
+
+/* Dashboard breadcrumb shares the topbar row with profile and notifications. */
+.top .top-left{align-items:center}
+.top .top-crumb{margin:0;min-height:42px;align-self:center}
