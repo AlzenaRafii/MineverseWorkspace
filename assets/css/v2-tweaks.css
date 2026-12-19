@@ -710,3 +710,76 @@ div.layers:nth-of-type(3) > label.layer-tayang:nth-of-type(1),
 div.layers:nth-of-type(3) > label.layer-rapat:nth-of-type(2){
   transform:translateX(39.5px);
 }
+
+
+/* ===== Accessibility contrast corrections (Impeccable audit) ===== */
+/* Sidebar, search shortcut, and breadcrumb secondary text. */
+aside.side.desk > div.brand > span.lbl > small{
+  color:#666!important;
+}
+aside.side.desk > label.search-wrap.side-search > kbd{
+  color:#555!important;
+  background:#f5f5f5!important;
+  border-color:#d2d2d2!important;
+}
+div.page-crumb.top-crumb > a{
+  color:#666!important;
+}
+
+/* Text on the selected red Bulletin card. */
+article.bc.on > p.sm{
+  color:#fff!important;
+}
+
+/* Calendar date numerals remain readable over the solid production band. */
+#sec-schedule .mini .c.out .dn,
+#sec-schedule .mini .c .dn{
+  color:#292015!important;
+}
+#sec-schedule .mini .c.today .dn{
+  color:#fff!important;
+}
+
+/* Category labels use darker accessible shades while retaining their hues. */
+#sec-schedule .layers .layer-tayang{color:#176b3b!important;}
+#sec-schedule .layers .layer-produksi{color:#874900!important;}
+
+/* Advisory contrast improvements. */
+div.bul-head > div > p.sm.mu{
+  color:#626262!important;
+}
+#sec-schedule .detbox .ev.produksi{
+  color:#874900!important;
+}
+
+/* Preserve contrast in dark theme. */
+html[data-theme=dark] aside.side.desk > div.brand > span.lbl > small,
+html[data-theme=dark] div.page-crumb.top-crumb > a{
+  color:#c2c2c7!important;
+}
+html[data-theme=dark] aside.side.desk > label.search-wrap.side-search > kbd{
+  color:#e0e0e4!important;
+  background:#303034!important;
+  border-color:#505056!important;
+}
+html[data-theme=dark] article.bc.on > p.sm{
+  color:#fff!important;
+}
+html[data-theme=dark] #sec-schedule .mini .c .dn{
+  color:#292015!important;
+}
+html[data-theme=dark] #sec-schedule .mini .c.today .dn{
+  color:#fff!important;
+}
+html[data-theme=dark] #sec-schedule .layers .layer-tayang{
+  color:#8fe0aa!important;
+}
+html[data-theme=dark] #sec-schedule .layers .layer-produksi{
+  color:#ffd18a!important;
+}
+html[data-theme=dark] div.bul-head > div > p.sm.mu{
+  color:#d0d0d4!important;
+}
+html[data-theme=dark] #sec-schedule .detbox .ev.produksi{
+  color:#ffd18a!important;
+}
