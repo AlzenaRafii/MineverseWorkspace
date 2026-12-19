@@ -677,3 +677,11 @@ html[data-theme=dark] #sec-schedule .mini .dots i{border-color:var(--card)}
 #sec-schedule .layers input:checked{border-color:var(--layer-color)!important;background:var(--layer-color)!important}#sec-schedule .layers input:focus-visible{outline:2px solid var(--tx)!important;outline-offset:3px!important}
 #sec-schedule .layers .layer-tayang{--layer-color:#269653}#sec-schedule .layers .layer-rapat{--layer-color:#eab308}#sec-schedule .layers .layer-produksi{--layer-color:#f59e0b}#sec-schedule .layers .layer-deadline{--layer-color:#e53935}
 @media(max-width:760px){#sec-schedule .mini .c{min-height:46px!important}#sec-schedule .mini .span{height:26px!important}#sec-schedule .mini .span.inn{height:20px!important}}
+
+
+/* Keep production dates to one uniform band: no layered opacity or overlap. */
+#sec-schedule .mini .span{height:28px!important;background:#f6c66b!important;opacity:1!important;box-shadow:none!important;}
+#sec-schedule .mini .span.inn{display:none!important;}
+#sec-schedule .mini .dots{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;white-space:nowrap!important;}
+#sec-schedule .mini .dots i{flex:0 0 7px!important;}
+@media(max-width:760px){#sec-schedule .mini .span{height:26px!important;}}
