@@ -44,19 +44,23 @@
     const first = new Date(calM.y, calM.m, 1), start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
     const days = []; for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); days.push(d.toISOString().slice(0, 10)); }
     if (!selD) selD = today;
+    /* jalur per proyek: proyek yang berjalan bersamaan dapat baris sendiri, tidak saling menimpa */
+    const projs = layersOn.produksi ? S.contents.filter((c) => c.prodStart && c.postEnd).slice().sort((x, y) => (x.prodStart < y.prodStart ? -1 : x.prodStart > y.prodStart ? 1 : x.id < y.id ? -1 : 1)) : [];
+    const lane = {};
+    projs.forEach((c) => { let l = 0; while (projs.some((o) => o !== c && lane[o.id] === l && o.prodStart <= c.postEnd && o.postEnd >= c.prodStart)) l++; lane[c.id] = l; });
+    const win = projs.filter((c) => c.prodStart <= days[41] && c.postEnd >= days[0]);
+    const nl = Math.min(4, Math.max(1, ...win.map((c) => lane[c.id] + 1)));
     const cells = days.map((ds) => {
-      let spans = '', pr = 0, dl = 0, ra = 0, ty = 0;
-      if (layersOn.produksi) {
-        const activeProduction = S.contents.some((c) => c.prodStart && ds >= c.prodStart && ds <= c.postEnd);
-        pr = activeProduction ? 1 : 0;
-        if (pr) spans = `<i class="span"></i>`;
-      }
+      let bars = '', dl = 0, ra = 0, ty = 0;
+      win.filter((c) => ds >= c.prodStart && ds <= c.postEnd && lane[c.id] < 4).forEach((c) => {
+        bars += `<i class="ln ${ds === c.prodStart ? 's' : ''} ${ds === c.postEnd ? 'e' : ''} ${ds <= c.prodEnd ? 'pr' : 'po'}" style="--l:${lane[c.id]}"></i>`;
+      });
       if (layersOn.tayang && S.contents.some((c) => c.status === 'publish' && c.publishDate === ds)) ty = 1;
       if (layersOn.deadline && S.tasks.some((x) => x.deadline === ds && x.status !== 'ditolak')) dl = 1;
       if (layersOn.rapat && S.events.some((e) => e.date === ds)) ra = 1;
       const inM = new Date(ds + 'T12:00:00').getMonth() === calM.m;
       const marker = `${ty ? '<i class="d-ty" aria-label="Tayang"></i>' : ''}${ra ? '<i class="d-ra" aria-label="Rapat"></i>' : ''}${dl ? '<i class="d-dl" aria-label="Deadline"></i>' : ''}`;
-      return `<button type="button" class="c ${inM ? '' : 'out'} ${ds === today ? 'today' : ''}" data-act="day" data-d="${ds}" aria-pressed="${ds === selD}" aria-label="${MV.fd(ds)}">${spans}<span class="dn">${+ds.slice(8)}</span><span class="dots">${marker}</span></button>`;
+      return `<button type="button" class="c ${inM ? '' : 'out'} ${ds === today ? 'today' : ''}" data-act="day" data-d="${ds}" aria-pressed="${ds === selD}" aria-label="${MV.fd(ds)}"><span class="dn">${+ds.slice(8)}</span><span class="dots">${marker}</span>${bars}</button>`;
     }).join('');
     const opts = []; for (let i = -5; i <= 2; i++) { const d = new Date(t.getFullYear(), t.getMonth() + i, 1); opts.push([`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, `${MV.BLN[d.getMonth()]} ${d.getFullYear()}`]); }
     const det = selD ? (() => { const it = dayItems(selD); return `<div class="det"><h3>${MV.fd(selD)}</h3>${it.length ? it.map((x) => `<div class="di"><span class="ev ${x.k}">${x.k[0].toUpperCase() + x.k.slice(1)}</span><div><strong>${esc(x.t)}</strong><div class="sm mu">${esc(x.d)}</div></div></div>`).join('') : '<p class="mu sm">Tidak ada kegiatan di tanggal ini.</p>'}</div>`; })() : '<p class="mu sm det">Klik tanggal di kalender untuk melihat kegiatan dan deskripsinya.</p>';
@@ -67,7 +71,7 @@
 <div class="card"><div class="mu sm">Sedang berjalan</div><div class="num" style="margin-top:.8rem">${run.length}</div></div></div>
 <div class="card stack" id="sec-schedule" style="gap:1.2rem"><div class="calendar-heading"><h2>Kalender</h2><span class="calendar-heading-line"></span>${canAdd ? '<button class="btn sm pri calendar-add-btn" data-act="ev-add">+ Agenda</button>' : ''}</div>
 <div class="calwrap"><div class="calbox"><div class="calhead"><strong>${MV.BLNF[calM.m]} ${calM.y}</strong><span class="sp"></span><button class="btn sm ar" data-act="cal-prev" aria-label="Bulan sebelumnya">${MV.ico('chev')}</button><button class="btn sm ar dn2" data-act="cal-next" aria-label="Bulan berikutnya">${MV.ico('chev')}</button></div>
-<div class="cal mini" role="grid" aria-label="Kalender">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((x) => `<div class="h">${x}</div>`).join('')}${cells}</div>
+<div class="cal mini" role="grid" aria-label="Kalender" style="--nl:${nl}">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((x) => `<div class="h">${x}</div>`).join('')}${cells}</div>
 <div class="layers">${[['tayang', 'Tayang'], ['rapat', 'Rapat'], ['produksi', 'Produksi'], ['deadline', 'Deadline']].map((l) => `<label class="layer-${l[0]}"><input type="checkbox" data-act="layer" data-l="${l[0]}" ${layersOn[l[0]] ? 'checked' : ''}>${l[1]}</label>`).join('')}</div></div>
 <div class="detbox">${det}</div></div></div></div>
 <div class="ss-r"><div class="card ss-list"><div class="row"><h3>Konten dipublish</h3><span class="sp"></span><label class="sr" for="period">Periode</label><select id="period" class="in" data-act="period" style="width:auto;min-height:40px">${opts.map((o) => `<option value="${o[0]}" ${o[0] === key ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>

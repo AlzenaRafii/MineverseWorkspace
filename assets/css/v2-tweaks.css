@@ -99,17 +99,9 @@ html[data-theme=dark] td{border-bottom-color:var(--line)}
 html[data-theme=dark] .bar{background:var(--soft)}
 html[data-theme=dark] .pin{box-shadow:inset 0 0 0 1px #3a3a3e}
 html[data-theme=dark] .room .pic{background:var(--soft)}
-html[data-theme=dark] .cal .c{background:var(--soft)}
-html[data-theme=dark] .mini .c:hover .dn{background:var(--soft)}
-html[data-theme=dark] .mini .c.today:hover .dn{background:var(--red-hot)}
-html[data-theme=dark] .mini .c.today[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)}
-html[data-theme=dark] .mini .span{background:#351a1c!important}
-html[data-theme=dark] .mini .span.inn{background:#6a2a2e!important}
 html[data-theme=dark] .ev.deadline{background:#f2f2f2;color:#111}
 html[data-theme=dark] .ev.hiatus{background:#2e2e31;color:#c8c8cc}
 html[data-theme=dark] .ev.rapat{background:var(--card);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
-html[data-theme=dark] .d-ra,html[data-theme=dark] .sw-rapat{background:var(--card)}
-html[data-theme=dark] .layers label{background:var(--soft)}
 html[data-theme=dark] dialog{background:var(--card);color:var(--tx)}
 html[data-theme=dark] [popover]{background:var(--card);color:var(--tx);border-color:var(--line)}
 html[data-theme=dark] .pop-menu button,html[data-theme=dark] .pop-menu a{color:var(--tx)}
@@ -234,9 +226,7 @@ html[data-theme=dark] select:not([multiple]){
   font-size:1.5rem;
   line-height:1.25;
   font-weight:700;
-}
-/* Keep the calendar divider connected visually to the detail panel divider. */
-#sec-schedule .calwrap{align-items:stretch}
+}/* Keep the calendar divider connected visually to the detail panel divider. */
 #sec-schedule .detbox{border-left:1px solid var(--line)}
 /* The proposal submit button stays red, overriding the generic dark card button. */
 #subform .btn.pri{
@@ -271,303 +261,10 @@ html[data-theme=dark] select:not([multiple]){
   background:var(--line);
 }
 #sec-schedule .calendar-heading .btn{flex:none}
-#sec-schedule .layers{
-  display:flex;
-  flex-wrap:wrap;
-  gap:.55rem;
-  padding-top:.2rem;
-}
-#sec-schedule .layers label{
-  display:inline-flex;
-  align-items:center;
-  gap:.48rem;
-  min-height:36px;
-  padding:.35rem .7rem;
-  border:1px solid var(--line);
-  border-radius:10px;
-  background:var(--card);
-  color:var(--tx);
-  font-size:.8rem;
-  font-weight:600;
-  cursor:pointer;
-}
-#sec-schedule .layers input{
-  appearance:none;
-  width:16px;
-  height:16px;
-  flex:none;
-  margin:0;
-  border:1.5px solid #a6a6a6;
-  border-radius:5px;
-  background:transparent;
-  display:grid;
-  place-items:center;
-  cursor:pointer;
-}
-#sec-schedule .layers input:checked{
-  border-color:var(--red);
-  background:var(--red);
-}
-#sec-schedule .layers input:checked::after{
-  content:"";
-  width:7px;
-  height:4px;
-  border-left:2px solid #fff;
-  border-bottom:2px solid #fff;
-  transform:rotate(-45deg) translateY(-1px);
-}
-#sec-schedule .layers input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-#sec-schedule .layers label:has([data-l="produksi"]){ }
-#sec-schedule .sw{
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  flex:none;
-  box-shadow:none;
-}
-#sec-schedule .sw-produksi{background:#f59e0b}
-#sec-schedule .sw-deadline{background:#e53935}
-#sec-schedule .sw-rapat{background:#eab308}
-#sec-schedule .mini .dots{
-  bottom:2px;
-  gap:3px;
-  min-height:9px;
-  align-items:center;
-}
-#sec-schedule .mini .dots i{
-  display:block;
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  flex:none;
-  box-shadow:none;
-}
-#sec-schedule .mini .d-pr{background:#f59e0b}
-#sec-schedule .mini .d-dl{background:#e53935}
-#sec-schedule .mini .d-ra{background:#eab308}
-#sec-schedule .mini .c.today .dn{
-  background:#202020;
-  color:#fff;
-}
-#sec-schedule .mini .c.today:hover .dn{background:#000}
-#sec-schedule .mini .c.today[aria-pressed=true] .dn{
-  box-shadow:0 0 0 2px var(--card),0 0 0 4px #202020;
-}
-html[data-theme=dark] #sec-schedule .layers label{
-  background:var(--card);
-  border-color:var(--line);
-  color:var(--tx);
-}
-html[data-theme=dark] #sec-schedule .layers input{border-color:#777}
-html[data-theme=dark] #sec-schedule .layers input:checked{
-  background:var(--red-hot);
-  border-color:var(--red-hot);
-}
-html[data-theme=dark] #sec-schedule .mini .c.today .dn{background:#202020;color:#fff}
 @media(max-width:760px){
   #sec-schedule .calendar-heading{gap:.65rem}
   #sec-schedule .calendar-heading h2{font-size:1.4rem}
-}
-
-
-/* Calendar follow-up: warm production band, full-size event circles, aligned filters. */
-#sec-schedule .mini .span{background:rgb(245 158 11 / 22%)!important}
-#sec-schedule .mini .span.inn{background:rgb(245 158 11 / 42%)!important}
-#sec-schedule .mini .c{
-  min-height:62px!important;
-  aspect-ratio:auto;
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:flex-start;
-  padding:3px 0 0;
-  overflow:visible;
-}
-#sec-schedule .mini .dn{
-  position:relative;
-  z-index:4;
-  flex:none;
-}
-#sec-schedule .mini .dots{
-  position:relative;
-  inset:auto;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:0;
-  min-height:26px;
-  margin-top:1px;
-  z-index:4;
-}
-#sec-schedule .mini .dots i{
-  width:24px;
-  height:24px;
-  margin-left:-5px;
-  border:2px solid var(--card);
-  border-radius:50%;
-  flex:none;
-}
-#sec-schedule .mini .dots i:first-child{margin-left:0}
-#sec-schedule .mini .d-pr{background:#f59e0b}
-#sec-schedule .mini .d-dl{background:#e53935}
-#sec-schedule .mini .d-ra{background:#eab308}
-#sec-schedule .layers{
-  align-items:center;
-}
-#sec-schedule .layers label{
-  box-sizing:border-box;
-  align-items:center;
-  justify-content:flex-start;
-  line-height:1;
-  min-height:36px;
-}
-#sec-schedule .layers input{
-  display:block;
-  flex:0 0 16px;
-  align-self:center;
-  vertical-align:middle;
-}
-html[data-theme=dark] #sec-schedule .mini .dots i{border-color:var(--card)}
-@media(max-width:760px){
-  #sec-schedule .mini .c{min-height:58px!important}
-  #sec-schedule .mini .dots i{width:21px;height:21px;margin-left:-6px}
-}
-
-
-/* Calendar markers sit directly behind the date number, matching the today circle. */
-#sec-schedule .mini .c{
-  min-height:42px!important;
-  aspect-ratio:1;
-  display:grid!important;
-  place-items:center!important;
-  position:relative!important;
-  padding:0!important;
-  overflow:visible!important;
-}
-#sec-schedule .mini .dn{
-  position:relative!important;
-  z-index:4!important;
-  display:grid!important;
-  place-items:center!important;
-  width:30px!important;
-  height:30px!important;
-  border-radius:50%!important;
-  background:transparent;
-  color:var(--tx);
-  flex:none!important;
-}
-#sec-schedule .mini .dots{
-  position:absolute!important;
-  inset:50% auto auto 50%!important;
-  transform:translate(-50%,-50%)!important;
-  width:30px!important;
-  height:30px!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0!important;
-  display:block!important;
-  z-index:2!important;
-  pointer-events:none!important;
-}
-#sec-schedule .mini .dots i{
-  position:absolute!important;
-  inset:0!important;
-  display:block!important;
-  width:30px!important;
-  height:30px!important;
-  margin:0!important;
-  border:0!important;
-  border-radius:50%!important;
-  box-shadow:none!important;
-}
-/* If more than one event type shares a date, show one clear filled marker. */
-#sec-schedule .mini .d-pr{background:#f59e0b!important}
-#sec-schedule .mini .d-dl{background:#e53935!important}
-#sec-schedule .mini .d-ra{background:#eab308!important}
-#sec-schedule .mini .c.today .dn{
-  background:#202020!important;
-  color:#fff!important;
-  z-index:5!important;
-}
-#sec-schedule .mini .c[aria-pressed=true] .dn{
-  box-shadow:0 0 0 2px var(--tx)!important;
-}
-#sec-schedule .mini .c.today[aria-pressed=true] .dn{
-  box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)!important;
-}
-#sec-schedule .mini .c:hover .dn{background:var(--ink-3)}
-#sec-schedule .mini .c.today:hover .dn{background:#111!important}
-@media(max-width:760px){
-  #sec-schedule .mini .c{min-height:38px!important}
-  #sec-schedule .mini .dn,
-  #sec-schedule .mini .dots,
-  #sec-schedule .mini .dots i{width:28px!important;height:28px!important}
-}
-
-
-/* Final calendar marker alignment: center the event disc on the date numeral. */
-#sec-schedule .mini .c{
-  display:grid!important;
-  grid-template:1fr / 1fr!important;
-  place-items:center!important;
-  padding:0!important;
-}
-#sec-schedule .mini .dn{
-  grid-area:1 / 1!important;
-  justify-self:center!important;
-  align-self:center!important;
-  margin:0!important;
-  transform:none!important;
-}
-#sec-schedule .mini .dots{
-  grid-area:1 / 1!important;
-  position:static!important;
-  inset:auto!important;
-  transform:none!important;
-  width:30px!important;
-  height:30px!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0!important;
-  justify-self:center!important;
-  align-self:center!important;
-  z-index:2!important;
-  pointer-events:none!important;
-}
-#sec-schedule .mini .dots i{
-  position:absolute!important;
-  top:50%!important;
-  left:50%!important;
-  inset:auto!important;
-  transform:translate(-50%,-50%)!important;
-  width:30px!important;
-  height:30px!important;
-  margin:0!important;
-  border:0!important;
-  border-radius:50%!important;
-}
-#sec-schedule .mini .d-pr{display:none!important}
-#sec-schedule .mini .d-dl{background:#e53935!important}
-#sec-schedule .mini .d-ra{background:#eab308!important}
-#sec-schedule .mini .d-dl-ra{
-  background:conic-gradient(#e53935 0 50%,#eab308 50% 100%)!important;
-}
-#sec-schedule .mini .c.today .dn{
-  background:#202020!important;
-  color:#fff!important;
-  z-index:5!important;
-}
-#sec-schedule .mini .c[aria-pressed=true] .dn{
-  box-shadow:0 0 0 2px var(--tx)!important;
-}
-#sec-schedule .mini .c.today[aria-pressed=true] .dn{
-  box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)!important;
-}
-@media(max-width:760px){
-  #sec-schedule .mini .dots,
-  #sec-schedule .mini .dots i{width:28px!important;height:28px!important}
-}
+}/* Calendar follow-up: warm production band, full-size event circles, aligned filters. *//* Calendar markers sit directly behind the date number, matching the today circle. *//* If more than one event type shares a date, show one clear filled marker. *//* Final calendar marker alignment: center the event disc on the date numeral. */
 
 
 /* Calendar action button */
@@ -583,132 +280,12 @@ html[data-theme=dark] #sec-schedule .mini .dots i{border-color:var(--card)}
 }
 
 
-/* Calendar marker fix: keep dates clear and place compact event dots below. */
-#sec-schedule .mini .c{
-  min-height:48px!important;
-  aspect-ratio:auto!important;
-  display:grid!important;
-  grid-template-rows:30px 9px!important;
-  grid-template-columns:1fr!important;
-  align-content:center!important;
-  justify-items:center!important;
-  gap:2px!important;
-  padding:2px 0!important;
-  overflow:visible!important;
-}
-#sec-schedule .mini .dn{
-  grid-row:1!important;
-  grid-column:1!important;
-  width:28px!important;
-  height:28px!important;
-  display:grid!important;
-  place-items:center!important;
-  position:relative!important;
-  z-index:4!important;
-  background:transparent!important;
-  color:var(--tx)!important;
-  border-radius:50%!important;
-}
-#sec-schedule .mini .dots{
-  grid-row:2!important;
-  grid-column:1!important;
-  position:static!important;
-  inset:auto!important;
-  transform:none!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:3px!important;
-  width:auto!important;
-  height:8px!important;
-  min-height:8px!important;
-  margin:0!important;
-  padding:0!important;
-  z-index:4!important;
-  pointer-events:none!important;
-}
-#sec-schedule .mini .dots i{
-  position:static!important;
-  inset:auto!important;
-  transform:none!important;
-  display:block!important;
-  width:7px!important;
-  height:7px!important;
-  min-width:7px!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:50%!important;
-  box-shadow:none!important;
-}
-#sec-schedule .mini .d-pr{display:block!important;background:#f59e0b!important}
-#sec-schedule .mini .d-dl{display:block!important;background:#e53935!important}
-#sec-schedule .mini .d-ra{display:block!important;background:#eab308!important}
-#sec-schedule .mini .c.today .dn{
-  background:#202020!important;
-  color:#fff!important;
-}
-#sec-schedule .mini .c[aria-pressed=true] .dn{
-  box-shadow:0 0 0 2px var(--tx)!important;
-}
-#sec-schedule .mini .c.today[aria-pressed=true] .dn{
-  box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)!important;
-}
-#sec-schedule .mini .span{z-index:1!important}
-#sec-schedule .mini .dn,#sec-schedule .mini .dots{z-index:4!important}
-@media(max-width:760px){
-  #sec-schedule .mini .c{min-height:46px!important;grid-template-rows:28px 8px!important}
-  #sec-schedule .mini .dn{width:26px!important;height:26px!important}
-}
-
-
-/* Calendar refinement: production band, green published marker, vertical category toggles. */
-#sec-schedule .mini .c{position:relative!important;min-height:48px!important;aspect-ratio:auto!important;overflow:visible!important;display:grid!important;grid-template:1fr / 1fr!important;place-items:center!important;padding:0!important}
-#sec-schedule .mini .span{position:absolute!important;top:50%!important;left:0!important;right:0!important;bottom:auto!important;height:28px!important;inset-inline:0!important;transform:translateY(-50%)!important;border-radius:0!important;z-index:1!important;background:rgb(245 158 11 / 38%)!important;pointer-events:none!important}
-#sec-schedule .mini .span.inn{top:50%!important;left:0!important;right:0!important;bottom:auto!important;height:22px!important;inset:50% 0 auto!important;transform:translateY(-50%)!important;background:rgb(245 158 11 / 65%)!important}
-#sec-schedule .mini .dn{grid-area:1 / 1!important;position:relative!important;z-index:4!important;width:30px!important;height:30px!important;display:grid!important;place-items:center!important;margin:0!important;background:transparent!important;color:var(--tx)!important}
-#sec-schedule .mini .dots{grid-area:1 / 1!important;position:absolute!important;top:calc(50% + 17px)!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;width:auto!important;height:7px!important;min-height:7px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;margin:0!important;padding:0!important;z-index:4!important;pointer-events:none!important}
-#sec-schedule .mini .dots i{position:static!important;display:block!important;width:7px!important;height:7px!important;min-width:7px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;box-shadow:none!important}
-#sec-schedule .mini .d-pr{display:none!important}#sec-schedule .mini .d-ty{background:#269653!important}#sec-schedule .mini .d-ra{background:#eab308!important}#sec-schedule .mini .d-dl{background:#e53935!important}
-#sec-schedule .mini .c.today .dn{background:#202020!important;color:#fff!important;z-index:5!important}#sec-schedule .mini .c[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--tx)!important}#sec-schedule .mini .c.today[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)!important}
-#sec-schedule .layers{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;justify-items:stretch!important;gap:.45rem!important;width:100%!important}
-#sec-schedule .layers label{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:.6rem!important;width:100%!important;min-height:30px!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;color:var(--tx)!important;font-size:.84rem!important;line-height:1.2!important;cursor:pointer!important}
-#sec-schedule .layers input{appearance:none!important;-webkit-appearance:none!important;display:inline-grid!important;place-content:center!important;flex:0 0 16px!important;width:16px!important;height:16px!important;min-width:16px!important;margin:0!important;padding:0!important;border:1.5px solid #b9b9b9!important;border-radius:50%!important;background:transparent!important;cursor:pointer!important}
-#sec-schedule .layers input:checked{border-color:var(--layer-color)!important;background:var(--layer-color)!important}#sec-schedule .layers input:focus-visible{outline:2px solid var(--tx)!important;outline-offset:3px!important}
-#sec-schedule .layers .layer-tayang{--layer-color:#269653}#sec-schedule .layers .layer-rapat{--layer-color:#eab308}#sec-schedule .layers .layer-produksi{--layer-color:#f59e0b}#sec-schedule .layers .layer-deadline{--layer-color:#e53935}
-@media(max-width:760px){#sec-schedule .mini .c{min-height:46px!important}#sec-schedule .mini .span{height:26px!important}#sec-schedule .mini .span.inn{height:20px!important}}
-
-
-/* Keep production dates to one uniform band: no layered opacity or overlap. */
-#sec-schedule .mini .span{height:28px!important;background:#f6c66b!important;opacity:1!important;box-shadow:none!important;}
-#sec-schedule .mini .span.inn{display:none!important;}
-#sec-schedule .mini .dots{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;white-space:nowrap!important;}
-#sec-schedule .mini .dots i{flex:0 0 7px!important;}
-@media(max-width:760px){#sec-schedule .mini .span{height:26px!important;}}
-
-
-/* Match calendar filter label text to each category indicator. */
-#sec-schedule .layers .layer-tayang{color:#269653!important;}
-#sec-schedule .layers .layer-produksi{color:#d88912!important;}
-
-
-/* Calendar side detail badges: match each category's calendar color. */
-#sec-schedule .detbox .ev.tayang{background:#e4f3e9!important;color:#197a3f!important;box-shadow:inset 0 0 0 1px #b8dfc5!important;}
-#sec-schedule .detbox .ev.produksi{background:#fff0d5!important;color:#a96300!important;box-shadow:inset 0 0 0 1px #f2d39a!important;}
-html[data-theme=dark] #sec-schedule .detbox .ev.tayang{background:#173b28!important;color:#8fe0aa!important;box-shadow:inset 0 0 0 1px #285d3d!important;}
-html[data-theme=dark] #sec-schedule .detbox .ev.produksi{background:#493315!important;color:#ffd18a!important;box-shadow:inset 0 0 0 1px #765323!important;}
-
-
 /* ===== Small alignment adjustments requested for Bulletin ===== */
 aside.side.desk > div.brand:nth-of-type(1) > i{
   transform:translateX(-4px);
 }
 button.c:nth-of-type(30) > span.dn:nth-of-type(1){
   transform:translateX(-39.5px);
-}
-div.layers:nth-of-type(3) > label.layer-tayang:nth-of-type(1),
-div.layers:nth-of-type(3) > label.layer-rapat:nth-of-type(2){
-  transform:translateX(39.5px);
 }
 
 
@@ -729,27 +306,11 @@ div.page-crumb.top-crumb > a{
 /* Text on the selected red Bulletin card. */
 article.bc.on > p.sm{
   color:#fff!important;
-}
-
-/* Calendar date numerals remain readable over the solid production band. */
-#sec-schedule .mini .c.out .dn,
-#sec-schedule .mini .c .dn{
-  color:#292015!important;
-}
-#sec-schedule .mini .c.today .dn{
-  color:#fff!important;
-}
-
-/* Category labels use darker accessible shades while retaining their hues. */
-#sec-schedule .layers .layer-tayang{color:#176b3b!important;}
-#sec-schedule .layers .layer-produksi{color:#874900!important;}
+}/* Calendar date numerals remain readable over the solid production band. *//* Category labels use darker accessible shades while retaining their hues. */
 
 /* Advisory contrast improvements. */
 div.bul-head > div > p.sm.mu{
   color:#626262!important;
-}
-#sec-schedule .detbox .ev.produksi{
-  color:#874900!important;
 }
 
 /* Preserve contrast in dark theme. */
@@ -765,21 +326,6 @@ html[data-theme=dark] aside.side.desk > label.search-wrap.side-search > kbd{
 html[data-theme=dark] article.bc.on > p.sm{
   color:#fff!important;
 }
-html[data-theme=dark] #sec-schedule .mini .c .dn{
-  color:#292015!important;
-}
-html[data-theme=dark] #sec-schedule .mini .c.today .dn{
-  color:#fff!important;
-}
-html[data-theme=dark] #sec-schedule .layers .layer-tayang{
-  color:#8fe0aa!important;
-}
-html[data-theme=dark] #sec-schedule .layers .layer-produksi{
-  color:#ffd18a!important;
-}
 html[data-theme=dark] div.bul-head > div > p.sm.mu{
   color:#d0d0d4!important;
-}
-html[data-theme=dark] #sec-schedule .detbox .ev.produksi{
-  color:#ffd18a!important;
 }

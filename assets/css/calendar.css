@@ -1,0 +1,85 @@
+/* Kalender kecil: satu sumber aturan. Jalur per proyek, legenda berupa chip. */
+#sec-schedule{
+  --prod:#f97316;--prod-soft:#fdc9a2;--ev-rapat:#eab308;--ev-dl:#e53935;--ev-ty:#16a34a;
+}
+html[data-theme=dark] #sec-schedule{--prod:#fb923c;--prod-soft:#7c3a12;--ev-rapat:#facc15;--ev-dl:#f87171;--ev-ty:#4ade80}
+
+#sec-schedule .mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 0;padding:0;background:none;--nl:1}
+#sec-schedule .mini .h{font-size:.74rem;padding:.25rem 0;text-align:center;color:var(--mu)}
+#sec-schedule .mini .c{
+  position:relative;display:block;width:100%;padding:0;border:0;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer;
+  min-height:calc(40px + var(--nl) * 7px + 4px);overflow:visible;
+  transition:background-color .15s;
+}
+#sec-schedule .mini .c:hover{background:var(--soft)}
+#sec-schedule .mini .c.out{opacity:.38}
+#sec-schedule .mini .dn{
+  position:absolute;left:50%;top:3px;transform:translateX(-50%);
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-size:.86rem;font-weight:500;background:none;box-shadow:none;
+  transition:background-color .15s,box-shadow .15s,transform .12s;
+}
+#sec-schedule .mini .c:active .dn{transform:translateX(-50%) scale(.92)}
+#sec-schedule .mini .c.today .dn{background:var(--tx);color:var(--bg)}
+#sec-schedule .mini .c[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--tx)}
+#sec-schedule .mini .c.today[aria-pressed=true] .dn{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)}
+#sec-schedule .mini .c:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
+
+/* penanda kecil di pojok kanan atas */
+#sec-schedule .mini .dots{position:absolute;top:5px;right:5px;display:flex;gap:2px;pointer-events:none}
+#sec-schedule .mini .dots i{width:6px;height:6px;border-radius:50%;display:block;margin:0}
+#sec-schedule .mini .d-ty{background:var(--ev-ty)}
+#sec-schedule .mini .d-ra{background:var(--ev-rapat)}
+#sec-schedule .mini .d-dl{background:var(--ev-dl)}
+
+/* bar produksi: satu jalur per proyek, ujung proyek diberi jarak */
+#sec-schedule .mini .ln{
+  position:absolute;left:0;right:0;bottom:calc(4px + var(--l) * 7px);height:5px;
+  background:var(--prod);pointer-events:none;
+}
+#sec-schedule .mini .ln.po{background:var(--prod-soft)}
+#sec-schedule .mini .ln.s{left:5px;border-top-left-radius:99px;border-bottom-left-radius:99px}
+#sec-schedule .mini .ln.e{right:5px;border-top-right-radius:99px;border-bottom-right-radius:99px}
+
+/* legenda: chip yang bisa dinyalakan atau dimatikan */
+#sec-schedule .layers{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0;padding:0}
+#sec-schedule .layers label{
+  position:relative;display:inline-flex;align-items:center;gap:.5rem;height:34px;padding:0 .9rem 0 .75rem;margin:0;
+  border-radius:999px;background:var(--soft);color:var(--tx);font-size:.82rem;font-weight:500;line-height:1;cursor:pointer;
+  transition:background-color .15s,color .15s,box-shadow .15s,transform .12s;
+}
+#sec-schedule .layers label::before{content:"";width:10px;height:10px;border-radius:50%;flex:none;background:var(--c);transition:background-color .15s}
+#sec-schedule .layers label:not(:has(input:checked)){color:var(--mu);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+#sec-schedule .layers label:not(:has(input:checked))::before{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+#sec-schedule .layers label:active{transform:scale(.96)}
+#sec-schedule .layers label:has(input:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+#sec-schedule .layers input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#sec-schedule .layer-tayang{--c:var(--ev-ty)}
+#sec-schedule .layer-rapat{--c:var(--ev-rapat)}
+#sec-schedule .layer-produksi{--c:var(--prod)}
+#sec-schedule .layer-deadline{--c:var(--ev-dl)}
+
+/* label jenis kegiatan di panel kanan */
+#sec-schedule .di .ev{display:inline-block;padding:.2rem .65rem;border-radius:999px;font-size:.74rem;font-weight:600;margin:.1rem 0 0;box-shadow:none;white-space:nowrap}
+#sec-schedule .ev.produksi{background:#ffedd5;color:#9a3412}
+#sec-schedule .ev.deadline{background:#fee2e2;color:#b91c1c}
+#sec-schedule .ev.rapat{background:#fef9c3;color:#854d0e}
+#sec-schedule .ev.tayang{background:#dcfce7;color:#166534}
+#sec-schedule .ev.hiatus{background:var(--soft);color:var(--mu)}
+html[data-theme=dark] #sec-schedule .ev.produksi{background:#3b2210;color:#fdba74}
+html[data-theme=dark] #sec-schedule .ev.deadline{background:#3d1a1a;color:#fca5a5}
+html[data-theme=dark] #sec-schedule .ev.rapat{background:#3a3210;color:#fde68a}
+html[data-theme=dark] #sec-schedule .ev.tayang{background:#16301f;color:#86efac}
+
+@media (max-width:760px){
+  #sec-schedule .mini .c{min-height:calc(36px + var(--nl) * 7px + 4px)}
+  #sec-schedule .mini .dn{width:28px;height:28px;top:2px}
+  #sec-schedule .mini .ln.s{left:3px}#sec-schedule .mini .ln.e{right:3px}
+}
+
+/* tata letak: kalender kiri, kegiatan kanan */
+#sec-schedule .calwrap{display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr);gap:1.6rem;align-items:start}
+@media (max-width:760px){#sec-schedule .calwrap{grid-template-columns:1fr}}
+#sec-schedule .calwrap{grid-template-columns:minmax(320px,370px) minmax(0,1fr)}
+#sec-schedule .layers{gap:.4rem}
+#sec-schedule .layers label{padding:0 .75rem 0 .65rem;gap:.4rem;font-size:.8rem;height:32px}
