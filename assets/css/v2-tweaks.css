@@ -219,3 +219,29 @@ html[data-theme=dark] select:not([multiple]){
 @media(max-width:640px){
   #subform .proposal-fields{grid-template-columns:1fr;gap:.8rem}
 }
+
+
+/* Calendar and proposal section headings match the Bulletin heading. */
+#sec-schedule > .row:first-child{
+  padding-bottom:.9rem;
+  margin-bottom:.15rem;
+  border-bottom:1px solid var(--line);
+}
+#sec-schedule > .row:first-child h2,
+#subform h2,
+#sec-propose .ss-l > .card:not(#subform) h2{
+  margin:0;
+  font-size:1.5rem;
+  line-height:1.25;
+  font-weight:700;
+}
+/* Keep the calendar divider connected visually to the detail panel divider. */
+#sec-schedule .calwrap{align-items:stretch}
+#sec-schedule .detbox{border-left:1px solid var(--line)}
+/* The proposal submit button stays red, overriding the generic dark card button. */
+#subform .btn.pri{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+}
+#subform .btn.pri:hover{background:var(--red-hot);border-color:var(--red-hot)}
