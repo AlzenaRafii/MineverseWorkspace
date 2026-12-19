@@ -61,7 +61,7 @@
 <div class="grid g3" id="sec-statistic"><div class="card"><div class="mu sm">Konten dipublish</div><div class="num" style="margin-top:.8rem">${pubs.length}</div></div>
 <div class="card"><div class="mu sm">Ketepatan waktu</div><div class="num" style="margin-top:.8rem">${pubs.length ? Math.round((good / pubs.length) * 100) + '%' : '-'}</div><div class="bar" style="margin-top:.6rem"><i style="width:${pubs.length ? (good / pubs.length) * 100 : 0}%"></i></div></div>
 <div class="card"><div class="mu sm">Sedang berjalan</div><div class="num" style="margin-top:.8rem">${run.length}</div></div></div>
-<div class="card stack" id="sec-schedule" style="gap:1.2rem"><div class="row"><strong>Kalender</strong><span class="sp"></span>${canAdd ? '<button class="btn sm pri" data-act="ev-add">Tambah agenda</button>' : ''}</div>
+<div class="card stack" id="sec-schedule" style="gap:1.2rem"><div class="row"><h2>Kalender</h2><span class="sp"></span>${canAdd ? '<button class="btn sm pri" data-act="ev-add">Tambah agenda</button>' : ''}</div>
 <div class="calwrap"><div class="calbox"><div class="calhead"><strong>${MV.BLNF[calM.m]} ${calM.y}</strong><span class="sp"></span><button class="btn sm ar" data-act="cal-prev" aria-label="Bulan sebelumnya">${MV.ico('chev')}</button><button class="btn sm ar dn2" data-act="cal-next" aria-label="Bulan berikutnya">${MV.ico('chev')}</button></div>
 <div class="cal mini" role="grid" aria-label="Kalender">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((x) => `<div class="h">${x}</div>`).join('')}${cells}</div>
 <div class="layers">${[['produksi', 'Produksi'], ['deadline', 'Deadline'], ['hiatus', 'Hiatus'], ['rapat', 'Rapat']].map((l) => `<label><input type="checkbox" data-act="layer" data-l="${l[0]}" ${layersOn[l[0]] ? 'checked' : ''}><i class="sw sw-${l[0]}"></i>${l[1]}</label>`).join('')}</div>
@@ -89,13 +89,13 @@
   function propose() {
     const m = MV.me(); const mine = MV.S.subs.filter((x) => x.by === m.id);
     const st = (x) => (x === 'belum' ? 'Belum dibaca' : x === 'dibaca' ? 'Dibaca' : 'Diproses');
-    const form = m.id ? `<form class="card stack" id="subform" style="gap:1.2rem"><div><h3>Kirim pengajuan</h3><p class="sm mu">Beri judul, pilih setup cepat, lalu tulis pesanmu.</p></div>
+    const form = m.id ? `<form class="card stack" id="subform" style="gap:1.2rem"><div><h2>Pengajuan</h2></div>
 <div class="proposal-fields"><div class="proposal-title-field">${MV.field('Judul pengajuan', 'title', { req: 1, ph: PH.feedback })}</div><label class="f proposal-quick-field"><span>Setup cepat</span><select class="in" name="cat" aria-label="Setup cepat">${Object.entries(CATS).map(([k, v], i) => `<option value="${k}" ${i === 0 ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
 ${MV.field('Isi pesan', 'text', { type: 'area', req: 1, ph: 'Tulis di sini' })}
 <div class="stack" style="gap:.6rem"><label class="tgl"><input type="checkbox" name="usedate"><span class="trk"></span><span>Pakai tanggal (opsional)</span></label>
 <div id="hi" class="row" style="display:none;align-items:stretch"><label class="f" style="flex:1;min-width:150px">Mulai tanggal<input class="in" type="date" name="from"></label><label class="f" style="flex:1;min-width:150px">Sampai tanggal<input class="in" type="date" name="to"></label></div></div>
 <p class="note" id="rt">${ROUTE.feedback}. Nama pengirim tercatat, tidak ada anonim.</p>
-<div class="row"><span class="sp"></span><button class="btn pri" type="submit">Kirim</button></div></form>` : '<div class="card"><h3>Kirim pengajuan</h3><p class="sm mu" style="margin-top:.4rem">Owner tidak mengirim pengajuan. Ganti ke akun staff lewat menu profil untuk mencoba.</p></div>';
+<div class="row"><span class="sp"></span><button class="btn pri" type="submit">Kirim</button></div></form>` : '<div class="card"><h2>Pengajuan</h2><p class="sm mu" style="margin-top:.4rem">Owner tidak mengirim pengajuan. Ganti ke akun staff lewat menu profil untuk mencoba.</p></div>';
     return `<section id="sec-propose" class="ss"><h2 class="sr">Propose</h2><div class="ss-l">${form}</div>
 <div class="ss-r"><div class="card ss-list"><div class="row"><h3>Pengajuanmu</h3><span class="sp"></span><span class="mu sm">${mine.length}</span></div><div class="ss-scroll">${mine.length ? mine.map((x) => `<div class="pi"><div class="row"><strong style="flex:1;min-width:0">${esc(x.title || CATS[x.cat])}</strong><span class="tag ${x.status === 'diproses' ? 'ok' : x.status === 'dibaca' ? 'warn' : ''}">${st(x.status)}</span></div>${x.title ? `<div class="sm mu">${CATS[x.cat]}</div>` : ''}<p class="sm" style="margin:.2rem 0">${esc(x.text)}</p>${x.from ? `<div class="sm mu">Tanggal ${MV.fd(x.from)} sampai ${MV.fd(x.to)}</div>` : ''}<div class="sm mu">${MV.fd(x.date)}</div></div>`).join('') : '<p class="mu sm">Belum ada pengajuan.</p>'}</div></div></div></section>`;
   }
