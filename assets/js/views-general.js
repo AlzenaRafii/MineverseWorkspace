@@ -1,6 +1,6 @@
 (function () {
   const MV = window.MV, esc = MV.esc, V = MV.views;
-  let calM = null; const layersOn = { produksi: true, deadline: true, hiatus: true, rapat: true };
+  let calM = null; const layersOn = { produksi: true, deadline: true, rapat: true };
 
   const greet = () => { const h = new Date().getHours(); return h < 11 ? 'Selamat Pagi' : h < 15 ? 'Selamat Siang' : h < 18 ? 'Selamat Sore' : 'Selamat Malam'; };
 
