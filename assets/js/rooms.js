@@ -110,12 +110,12 @@ ${groups.map(({ g, l }) => { const n = l.filter(on).length; return `<section cla
       input.setAttribute('aria-invalid', valid ? 'false' : 'true');
       const preview = f.querySelector('[data-preview-for="' + input.name + '"]');
       if (preview && valid) preview.style.background = input.value.trim();
-      const summary = f.querySelector('[data-summary-for="' + input.name + '"]');
-      if (summary && valid) summary.textContent = input.value.trim().toUpperCase();
+      const native = f.querySelector('[data-hex-target="' + input.name + '"]');
+      if (native && valid) native.value = input.value.trim().toLowerCase();
     });
     const c = f.querySelector('#rm-cnt'); if (c) c.textContent = f.elements.desc.value.length + '/150';
   }
-  const hexField = (name, value, label) => `<details class="rm-hex-picker"><summary><span class="rm-color-preview" data-preview-for="${name}" style="background:${value}"></span><span class="rm-hex-summary" data-summary-for="${name}">${value}</span><span class="rm-hex-caret" aria-hidden="true">⌄</span></summary><div class="rm-hex-pop"><label class="rm-hex-label">Kode warna HEX<input class="in rm-hex-input" type="text" name="${name}" value="${value}" maxlength="7" minlength="7" pattern="#[0-9a-fA-F]{6}" placeholder="#RRGGBB" spellcheck="false" autocomplete="off" aria-label="Kode HEX ${label}" aria-describedby="${name}-hint"><small id="${name}-hint">Gunakan format #RRGGBB</small></label><div class="rm-hex-presets" aria-label="Warna preset">${SW.map((c) => `<button type="button" class="sw" data-act="rm-sw" data-t="${name}" data-c="${c}" style="background:${c}" aria-label="Pilih ${c}"></button>`).join('')}</div></div></details>`;
+  const hexField = (name, value, label) => `<details class="rm-hex-picker"><summary aria-label="Pilih warna ${label}"><span class="rm-color-preview" data-preview-for="${name}" style="background:${value}"></span><span class="rm-hex-caret" aria-hidden="true">⌄</span></summary><div class="rm-hex-pop"><label class="rm-native-color-wrap">Pilih warna<input class="rm-native-color" type="color" data-hex-target="${name}" value="${value}" aria-label="Pilih warna ${label}"></label><label class="rm-hex-label">Kode warna HEX<input class="in rm-hex-input" type="text" name="${name}" value="${value}" maxlength="7" minlength="7" pattern="#[0-9a-fA-F]{6}" placeholder="#RRGGBB" spellcheck="false" autocomplete="off" aria-label="Kode HEX ${label}" aria-describedby="${name}-hint"><small id="${name}-hint">Gunakan format #RRGGBB</small></label><div class="rm-hex-presets" aria-label="Warna preset">${SW.map((c) => `<button type="button" class="sw" data-act="rm-sw" data-t="${name}" data-c="${c}" style="background:${c}" aria-label="Pilih ${c}"></button>`).join('')}</div></div></details>`;
   const shapeBox = (i, cur, title) => `<fieldset class="rm-stk"><legend>${title}</legend><div class="shp-row"><label class="shp" title="Tanpa sticker"><input type="radio" name="s${i}" value="" ${cur ? '' : 'checked'}><span aria-hidden="true">✕</span><span class="sr">Tanpa sticker</span></label>${Object.entries(MV.SHAPES).map(([k, v]) => `<label class="shp" title="${v[0]}"><input type="radio" name="s${i}" value="${k}" ${cur && cur.s === k ? 'checked' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${v[1]}"/></svg><span class="sr">${v[0]}</span></label>`).join('')}</div><div class="rm-color-line">${hexField('c' + i, cur ? cur.c : SW[i * 4], 'sticker ' + (i + 1))}</div></fieldset>`;
   const upBox = (key, label, v) => `<div class="f rm-img"><span>${label}</span><div class="row"><label class="btn sm">Unggah<input type="file" accept="image/*" data-img="${key}" hidden></label><button type="button" class="btn sm" data-act="rm-img-clear" data-t="${key}">Hapus</button></div><input type="hidden" name="${key}" value="${esc(v)}"></div>`;
   const colBox = (k, label, v) => `<label class="f rm-col">${label}${hexField('t_' + k, v, label)}</label>`;
@@ -162,6 +162,10 @@ ${groups.map(({ g, l }) => { const n = l.filter(on).length; return `<section cla
   document.addEventListener('input', (e) => {
     const f = e.target.closest && e.target.closest('#rm-form'); if (!f) return;
     if (e.target.name && e.target.name.startsWith('t_')) f.elements.theme_on.value = '1';
+    if (e.target.classList.contains('rm-native-color')) {
+      const hex = f.elements[e.target.dataset.hexTarget];
+      if (hex) hex.value = e.target.value.toUpperCase();
+    }
     apply(f);
   });
   document.addEventListener('change', async (e) => {
