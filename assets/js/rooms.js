@@ -105,11 +105,18 @@ ${groups.map(({ g, l }) => { const n = l.filter(on).length; return `<section cla
     const d = read((n) => String(f.elements[n].value || ''), st), h = document.querySelector('.rm-head');
     if (h) h.outerHTML = MV.roomHead(st, d, true);
     setWrap(d.theme);
+    f.querySelectorAll('.rm-hex-input').forEach((input) => {
+      const valid = HEX.test(input.value.trim());
+      input.setAttribute('aria-invalid', valid ? 'false' : 'true');
+      const preview = f.querySelector('[data-preview-for="' + input.name + '"]');
+      if (preview && valid) preview.style.background = input.value.trim();
+    });
     const c = f.querySelector('#rm-cnt'); if (c) c.textContent = f.elements.desc.value.length + '/150';
   }
-  const shapeBox = (i, cur, title) => `<fieldset class="rm-stk"><legend>${title}</legend><div class="shp-row"><label class="shp" title="Tanpa sticker"><input type="radio" name="s${i}" value="" ${cur ? '' : 'checked'}><span aria-hidden="true">✕</span><span class="sr">Tanpa sticker</span></label>${Object.entries(MV.SHAPES).map(([k, v]) => `<label class="shp" title="${v[0]}"><input type="radio" name="s${i}" value="${k}" ${cur && cur.s === k ? 'checked' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${v[1]}"/></svg><span class="sr">${v[0]}</span></label>`).join('')}</div><div class="row"><input type="color" name="c${i}" value="${cur ? cur.c : SW[i * 4]}" aria-label="Warna sticker"><span class="sw-row">${SW.map((c) => `<button type="button" class="sw" data-act="rm-sw" data-t="c${i}" data-c="${c}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('')}</span></div></fieldset>`;
+  const hexField = (name, value, label) => `<div class="rm-hex-control"><span class="rm-color-preview" data-preview-for="${name}" style="background:${value}"></span><input class="in rm-hex-input" type="text" name="${name}" value="${value}" maxlength="7" minlength="7" pattern="#[0-9a-fA-F]{6}" placeholder="#RRGGBB" spellcheck="false" autocomplete="off" aria-label="Kode HEX ${label}" aria-describedby="${name}-hint"><small id="${name}-hint">HEX</small></div>`;
+  const shapeBox = (i, cur, title) => `<fieldset class="rm-stk"><legend>${title}</legend><div class="shp-row"><label class="shp" title="Tanpa sticker"><input type="radio" name="s${i}" value="" ${cur ? '' : 'checked'}><span aria-hidden="true">✕</span><span class="sr">Tanpa sticker</span></label>${Object.entries(MV.SHAPES).map(([k, v]) => `<label class="shp" title="${v[0]}"><input type="radio" name="s${i}" value="${k}" ${cur && cur.s === k ? 'checked' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${v[1]}"/></svg><span class="sr">${v[0]}</span></label>`).join('')}</div><div class="rm-color-line">${hexField('c' + i, cur ? cur.c : SW[i * 4], 'sticker ' + (i + 1))}<span class="sw-row">${SW.map((c) => `<button type="button" class="sw" data-act="rm-sw" data-t="c${i}" data-c="${c}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('')}</span></div></fieldset>`;
   const upBox = (key, label, v) => `<div class="f rm-img"><span>${label}</span><div class="row"><label class="btn sm">Unggah<input type="file" accept="image/*" data-img="${key}" hidden></label><button type="button" class="btn sm" data-act="rm-img-clear" data-t="${key}">Hapus</button></div><input type="hidden" name="${key}" value="${esc(v)}"></div>`;
-  const colBox = (k, label, v) => `<label class="f rm-col">${label}<input type="color" name="t_${k}" value="${v}"></label>`;
+  const colBox = (k, label, v) => `<label class="f rm-col">${label}${hexField('t_' + k, v, label)}</label>`;
   const closeDash = (restore) => { const a = document.getElementById('rm-dash'); if (!a) return; a.remove(); if (restore) MV.render(); };
   const tab = (f, t) => { f.querySelectorAll('[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== t)); f.querySelectorAll('[data-act=rm-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === t)); };
 
@@ -139,10 +146,13 @@ ${groups.map(({ g, l }) => { const n = l.filter(on).length; return `<section cla
   MV.acts['rm-save'] = () => {
     const f = document.getElementById('rm-form'); if (!f) return;
     const st = MV.staffBy(f.elements.sid.value); if (!st || !can(st)) return;
+    const invalid = [...f.querySelectorAll('.rm-hex-input')].find((input) => !HEX.test(input.value.trim()));
+    if (invalid) { invalid.focus(); MV.toast('Gunakan kode HEX dengan format #RRGGBB'); return; }
+    f.querySelectorAll('.rm-hex-input').forEach((input) => { input.value = input.value.trim().toUpperCase(); });
     st.rm = read((n) => String(f.elements[n].value || ''), st);
     closeDash(false); MV.log('Mengubah tampilan room'); MV.commit('Room disimpan');
   };
-  MV.acts['rm-sw'] = (el) => { const f = el.closest('form'); f.elements[el.dataset.t].value = el.dataset.c; apply(f); };
+  MV.acts['rm-sw'] = (el) => { const f = el.closest('form'); f.elements[el.dataset.t].value = el.dataset.c.toUpperCase(); apply(f); };
   MV.acts['rm-bn'] = (el) => { const f = el.closest('form'); f.elements.bcol.value = el.dataset.c; f.elements.banner.value = ''; apply(f); };
   MV.acts['rm-pal'] = (el) => { const f = el.closest('form'), p = PAL[+el.dataset.i]; f.elements.theme_on.value = '1'; TK.forEach((k, j) => (f.elements['t_' + k].value = p[j + 1])); apply(f); };
   MV.acts['rm-pal-off'] = (el) => { const f = el.closest('form'), md = JSON.parse(f.dataset.md); f.elements.theme_on.value = ''; TK.forEach((k) => (f.elements['t_' + k].value = md[k])); apply(f); };
