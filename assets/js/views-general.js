@@ -128,7 +128,9 @@ ${schView === 'prod' ? gantt(key, S, today) : tayang(key, S, today)}</div></div>
     document.querySelectorAll('.gt-bar.sel').forEach((b) => b.classList.remove('sel'));
     document.querySelectorAll('.gt-bar[data-id="' + c.id + '"]').forEach((b) => b.classList.add('sel'));
     const ps = nextDay(c.prodEnd);
-    document.getElementById('gt-info').innerHTML = `<strong>${esc(c.title)}</strong><span class="sm mu">${esc(MV.nick(c.by))} · Produksi ${MV.fd(c.prodStart)} - ${MV.fd(c.prodEnd)} · Pasca produksi ${MV.fd(ps)} - ${MV.fd(c.postEnd)}</span>`;
+    const box = document.getElementById('gt-info'), col = el.parentElement.style.getPropertyValue('--c');
+    box.style.setProperty('--c', col); box.classList.add('tint');
+    box.innerHTML = `<strong>${esc(c.title)}</strong><span class="sm mu">${esc(MV.nick(c.by))} · Produksi ${MV.fd(c.prodStart)} - ${MV.fd(c.prodEnd)} · Pasca produksi ${MV.fd(ps)} - ${MV.fd(c.postEnd)}</span>`;
   };
   MV.acts['ty-set'] = async (el) => {
     const d = el.dataset.d, opts = MV.S.contents.filter((c) => c.status === 'terjadwal' || c.status === 'produksi').map((c) => [c.id, c.title]);
