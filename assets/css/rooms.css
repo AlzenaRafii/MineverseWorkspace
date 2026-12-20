@@ -122,3 +122,19 @@ html .rm-page .tabs button[aria-selected=true]{background:var(--rbtn);color:var(
 .rm-hex-picker:focus-within>summary{outline:2px solid rgb(229 37 42/.12);outline-offset:1px}
 .rm-col .rm-hex-picker{width:100%}
 .rm-color-line .rm-hex-picker{width:min(220px,100%)}
+
+/* Color dropdown: keep the closed control as a plain color swatch */
+.rm-hex-picker>summary{width:48px;min-width:48px;min-height:42px;justify-content:center;padding:.35rem;border-radius:11px}
+.rm-hex-picker>summary .rm-color-preview{width:30px;height:30px;border-radius:8px}
+.rm-hex-caret{display:none}
+.rm-hex-picker[open]>summary{border-color:var(--red);border-radius:11px}
+.rm-hex-pop{width:min(270px,calc(100vw - 3.5rem));gap:.65rem}
+.rm-native-color-wrap{display:grid;gap:.4rem;font-size:.78rem;font-weight:650;color:var(--tx)}
+.rm-native-color{display:block;width:100%;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.rm-native-color::-webkit-color-swatch-wrapper{padding:3px}
+.rm-native-color::-webkit-color-swatch{border:0;border-radius:5px}
+.rm-native-color::-moz-color-swatch{border:0;border-radius:5px}
+.rm-hex-label{gap:.3rem}
+.rm-hex-presets{padding-top:.15rem}
+.rm-color-line .rm-hex-picker{width:auto}
+.rm-col .rm-hex-picker{width:auto}
