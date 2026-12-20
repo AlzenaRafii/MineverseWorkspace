@@ -45,7 +45,7 @@
   MV.nick = (id) => (MV.staffBy(id) || {}).nick || '?';
   MV.me = () => {
     const k = MV.S.persona;
-    if (k === 'owner') return { key: 'owner', id: null, nick: 'AlzenaRafi', cat: 'Owner', room: null };
+    if (k === 'owner') return { key: 'owner', id: null, nick: 'Owner', cat: 'Owner', room: null };
     const s = MV.staffBy(k);
     return { key: k, id: k, nick: s.nick, cat: s.cat, room: s.room, s };
   };
